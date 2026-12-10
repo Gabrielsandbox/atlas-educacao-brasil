@@ -1,0 +1,17 @@
+nome,segmento,fonte,tipo,url_principal,anos_disponiveis,formato,frequencia_atualizacao,prioridade,notas
+Censo Escolar - Microdados,Educação Básica,INEP,Microdados,https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar,1995-2025,CSV (ZIP),Anual,Alta,"Escola, turma, aluno, docente. Anonimizado LGPD"
+Censo Escolar - Sinopses/Notas,Educação Básica,INEP,Agregado,https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/inep-data/estatisticas-censo-escolar,2007-2025,Excel/PDF/Painéis,Anual,Alta,Bom para MVP rápido
+Censo da Educação Superior - Microdados,Educação Superior,INEP,Microdados,https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-da-educacao-superior,2010-2025,CSV,Anual,Alta,"IES, cursos, matrículas, docentes"
+Censo da Educação Superior - Base dos Dados,Educação Superior,Base dos Dados / INEP,Harmonizado,https://basedosdados.org/dataset/a3b57cca-ff80-4bf2-8bac-c145109e06a7,1995-2024,BigQuery / Python,Anual,Alta,Recomendado para início. Dados tratados
+Censo Escolar - Base dos Dados,Educação Básica,Base dos Dados / INEP,Harmonizado,https://basedosdados.org/dataset/dae21af4-4b6a-42f4-b94a-4c2061ea9de5,2007-2025,BigQuery / Python,Anual,Alta,Tabelas escola, turma, aluno, docente
+ENEM - Microdados,Indicadores / Superior,INEP,Microdados,https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem,1998-2025,CSV,Anual,Média,Notas, questionário socioeconômico
+IDEB,Educação Básica,INEP,Indicador,https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb,2017-2025 (principais),Excel/CSV,Bienal/Anual,Alta,Principal indicador de qualidade
+SAEB,Educação Básica,INEP,Avaliação,https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/saeb,2011-2023,CSV,Bienal,Média,Microdados de avaliação
+Plataforma Nilo Peçanha (PNP),Educação Profissional,MEC / SETEC,Indicadores + Microdados,https://www.gov.br/mec/pt-br/pnp,2018-2025,CSV / Painéis,Anual,Alta,Rede Federal EPCT. Módulo extrator
+FUNDEB e dados FNDE,Financiamento,FNDE,Financeiro,https://www.gov.br/fnde/pt-br/acesso-a-informacao/dados-abertos,Vários,CSV/Excel,Anual/Mensal,Média,Repasses, matrículas consideradas
+FIES / PROUNI,Financiamento / Acesso,MEC / FNDE,Programas,https://dadosabertos.mec.gov.br/,Vários,CSV,Anual,Média,Bolsas e financiamentos
+Censo Demográfico - Educação,Demografia,IBGE,Censo,https://sidra.ibge.gov.br/,2022 (último),Tabelas,Decenal,Média,Escolaridade da população
+PNAD Contínua - Educação,Demografia,IBGE,Pesquisa,SIDRA / IBGE,Contínua,Tabelas,Trimestral,Média,Frequência escolar, etc.
+Anuário Brasileiro da Educação Básica,Educação Básica,Todos Pela Educação,Compilação,https://anuario.todospelaeducacao.org.br/,Recentes,Web / PDF,Anual,Baixa,Boa referência complementar
+Mapa do Ensino Superior (Semesp),Mercado Privado,Semesp,Análise,https://www.semesp.org.br/mapa/,Anual,PDF / Web,Anual,Média,Concentração de mercado, análises
+Números do Ensino Superior Privado (ABMES),Mercado Privado,ABMES,Análise,https://abmes.org.br/,Anual,PDF,Anual,Baixa,Complementar ao Censo
