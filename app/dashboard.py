@@ -1,330 +1,387 @@
-import streamlit as st
+"""Atlas do Mercado de Educação no Brasil — Streamlit."""
+
+from __future__ import annotations
+
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
-import json
-from pathlib import Path
+import streamlit as st
 
-# Configuração da página
-st.set_page_config(
-    page_title="Atlas do Mercado de Educação no Brasil",
-    page_icon="📊",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+ACCENT = "#1FA9D8"
+DEEP = "#007BAF"
+FG = "#E8F4F8"
+MUTED = "#8AA4B2"
+NEG = "#F07178"
+POS = "#7DCEA0"
 
-# Tema visual premium (navy + cyan)
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #061019;
-        color: #E8F4F8;
-    }
-    .main .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-    }
-    h1, h2, h3 {
-        color: #D6FEFF;
-        font-family: 'Archivo', sans-serif;
-    }
-    .metric-card {
-        background: linear-gradient(135deg, #0a1f2e 0%, #0d2a3d 100%);
-        border: 1px solid #1FA9D8;
-        border-radius: 12px;
-        padding: 1.2rem;
-        margin: 0.5rem 0;
-    }
-    .stMetric label {
-        color: #1FA9D8 !important;
-        font-weight: 600;
-    }
-    .stMetric value {
-        color: #D6FEFF !important;
-        font-size: 1.8rem !important;
-    }
-    div[data-testid="stSidebar"] {
-        background-color: #0a1f2e;
-    }
-    .highlight {
-        color: #1FA9D8;
-        font-weight: bold;
-    }
-</style>
-""", unsafe_allow_html=True)
+SERIES_BASICA = [
+    {"ano": "2021", "publica": 38_532_056, "privada": 8_136_345, "total": 46_668_401},
+    {"ano": "2022", "publica": 38_382_028, "privada": 9_000_046, "total": 47_382_074},
+    {"ano": "2023", "publica": 37_881_305, "privada": 9_423_327, "total": 47_304_632},
+    {"ano": "2024", "publica": 37_571_090, "privada": 9_517_832, "total": 47_088_922},
+    {"ano": "2025", "publica": 36_772_996, "privada": 9_245_384, "total": 46_018_380},
+]
+SERIES_SUPERIOR = [
+    {"ano": "2015", "total": 8_033_000, "ead": 1_400_000, "presencial": 6_633_000},
+    {"ano": "2018", "total": 8_600_000, "ead": 2_200_000, "presencial": 6_400_000},
+    {"ano": "2020", "total": 8_700_000, "ead": 3_000_000, "presencial": 5_700_000},
+    {"ano": "2022", "total": 9_200_000, "ead": 3_800_000, "presencial": 5_400_000},
+    {"ano": "2023", "total": 9_977_217, "ead": 4_800_000, "presencial": 5_177_217},
+    {"ano": "2024", "total": 10_226_873, "ead": 5_189_391, "presencial": 5_037_482},
+    {"ano": "2025", "total": 10_639_174, "ead": 5_460_000, "presencial": 5_130_000},
+]
+IDEB = [
+    {"etapa": "Anos iniciais", "y2023": 6.0, "y2025": 6.3, "meta": 6.0},
+    {"etapa": "Anos finais", "y2023": 5.0, "y2025": 5.3, "meta": 5.5},
+    {"etapa": "Ensino médio", "y2023": 4.3, "y2025": 4.5, "meta": 5.2},
+]
+UF = [
+    {"uf": "SP", "matriculas": 7_800_000, "ideb": 6.6},
+    {"uf": "MG", "matriculas": 4_200_000, "ideb": 6.6},
+    {"uf": "BA", "matriculas": 3_100_000, "ideb": 5.7},
+    {"uf": "RJ", "matriculas": 2_800_000, "ideb": 6.1},
+    {"uf": "PR", "matriculas": 2_200_000, "ideb": 7.0},
+    {"uf": "RS", "matriculas": 2_100_000, "ideb": 6.3},
+    {"uf": "PE", "matriculas": 1_900_000, "ideb": 6.0},
+    {"uf": "CE", "matriculas": 1_800_000, "ideb": 6.8},
+    {"uf": "PA", "matriculas": 1_700_000, "ideb": 5.6},
+    {"uf": "MA", "matriculas": 1_500_000, "ideb": 5.7},
+    {"uf": "SC", "matriculas": 1_400_000, "ideb": 6.7},
+    {"uf": "GO", "matriculas": 1_300_000, "ideb": 6.5},
+    {"uf": "AM", "matriculas": 900_000, "ideb": 5.5},
+    {"uf": "ES", "matriculas": 700_000, "ideb": 6.6},
+    {"uf": "DF", "matriculas": 500_000, "ideb": 6.4},
+]
 
-# Carregar dados
-@st.cache_data
-def load_data():
-    data_path = Path(__file__).parent.parent / "data" / "indicadores_principais.json"
-    with open(data_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+SECTIONS = [
+    "Panorama",
+    "Educação básica",
+    "Ensino superior",
+    "Profissional",
+    "Qualidade",
+    "Financiamento",
+    "Território",
+]
 
-data = load_data()
-ov = data["overview"]
 
-# Sidebar
-with st.sidebar:
-    st.markdown("### Atlas Educação")
-    st.markdown("**Mercado de Educação do Brasil**")
-    st.markdown("---")
-    st.markdown("### Navegação")
-    pagina = st.radio(
-        "Seções",
-        ["Visão Geral", "Educação Básica", "Educação Superior", "Educação Profissional", "Indicadores de Qualidade", "Financiamento", "Mapas por UF", "Fontes e Metodologia"],
-        label_visibility="collapsed"
-    )
-    st.markdown("---")
-    st.caption("Dados oficiais INEP/MEC/FNDE · Pipelines Base dos Dados · Atualização automática")
+def br(n: float, digits: int = 1) -> str:
+    text = f"{n:,.{digits}f}"
+    return text.replace(",", "X").replace(".", ",").replace("X", ".")
 
-# Título principal
-st.title("Atlas do Mercado de Educação no Brasil")
-st.markdown("**A referência em dados, indicadores e análises do mercado educacional brasileiro.**")
-st.markdown("Censo · Indicadores · Tendências · Todos os segmentos")
 
-if pagina == "Visão Geral":
-    st.header("Panorama Nacional 2025")
-    
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.metric("Matrículas Educação Básica", f"{ov['educacao_basica_matriculas_2025']/1e6:.1f} mi", "-1,07 mi vs 2024")
-    with col2:
-        st.metric("Matrículas Ensino Superior", f"{ov['educacao_superior_matriculas_2025']/1e6:.1f} mi", "+4% vs 2024")
-    with col3:
-        st.metric("IDEB Anos Iniciais", ov["ideb_anos_iniciais_2025"], "+0,3 (maior da série)")
-    with col4:
-        st.metric("Escolas Educação Básica", f"{ov['educacao_basica_escolas_2025']/1e3:.0f} mil", "")
+def mi(n: float, digits: int = 1) -> str:
+    return f"{br(n / 1_000_000, digits)} mi"
 
-    st.subheader("Distribuição de Matrículas")
-    fig = go.Figure(data=[
-        go.Bar(name="Educação Básica", x=["2025"], y=[ov["educacao_basica_matriculas_2025"]/1e6], marker_color="#007BAF"),
-        go.Bar(name="Ensino Superior", x=["2025"], y=[ov["educacao_superior_matriculas_2025"]/1e6], marker_color="#1FA9D8")
-    ])
+
+def pct_shift(now: float, prev: float | None) -> tuple[str | None, str]:
+    if prev is None or prev == 0:
+        return None, "sem ano anterior"
+    delta = (now - prev) / prev * 100
+    sign = "+" if delta > 0 else ""
+    return f"{delta:.1f}", f"{sign}{br(delta, 1)}% vs ano anterior"
+
+
+def row_at(rows: list[dict], year: str) -> dict | None:
+    return next((row for row in rows if row["ano"] == year), None)
+
+
+def row_before(rows: list[dict], year: str) -> dict | None:
+    years = [row["ano"] for row in rows]
+    if year not in years:
+        return None
+    index = years.index(year)
+    return rows[index - 1] if index else None
+
+
+def chart(fig: go.Figure) -> None:
     fig.update_layout(
-        barmode="group",
-        template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#E8F4F8",
-        title="Milhões de matrículas (2025)",
-        height=400
+        font=dict(color=FG),
+        margin=dict(l=8, r=8, t=12, b=8),
+        height=380,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        hovermode="x unified",
     )
+    fig.update_xaxes(gridcolor="rgba(255,255,255,0.06)", tickfont=dict(color=MUTED))
+    fig.update_yaxes(gridcolor="rgba(255,255,255,0.06)", tickfont=dict(color=MUTED))
     st.plotly_chart(fig, use_container_width=True)
 
-    st.info("**Tendência principal:** Educação Básica em queda demográfica (menor coorte etária), enquanto o Ensino Superior atinge recorde histórico impulsionado pelo EaD e pela rede privada (~80,5% das matrículas).")
 
-elif pagina == "Educação Básica":
-    st.header("Educação Básica")
-    st.markdown("Censo Escolar da Educação Básica 2025 — INEP")
-    
-    df_basica = pd.DataFrame(data["series_basica"])
-    df_basica["ano"] = df_basica["ano"].astype(str)
-    
-    col1, col2 = st.columns(2)
-    with col1:
-        fig = px.line(df_basica, x="ano", y=["total", "publica", "privada"],
-                      title="Evolução das Matrículas (milhões)",
-                      labels={"value": "Matrículas", "variable": "Rede"},
-                      color_discrete_sequence=["#D6FEFF", "#007BAF", "#1FA9D8"])
-        fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#E8F4F8")
-        st.plotly_chart(fig, use_container_width=True)
-    
-    with col2:
-        ultimo = df_basica.iloc[-1]
-        st.metric("Total 2025", f"{ultimo['total']/1e6:.2f} mi")
-        st.metric("Pública", f"{ultimo['publica']/1e6:.2f} mi", "≈80%")
-        st.metric("Privada", f"{ultimo['privada']/1e6:.2f} mi", "≈20%")
-    
-    st.subheader("Principais destaques 2025")
-    st.markdown("""
-    - **Queda de ~1,07 milhão de matrículas** em relação a 2024, influenciada pela redução da população em idade escolar.
-    - **Tempo integral** em expansão (cerca de 25,8% das matrículas).
-    - Rede municipal concentra a maior parte do Ensino Fundamental.
-    - Ensino Médio com redução significativa, especialmente na rede pública.
-    """)
+def metrics(items: list[tuple[str, str, str | None, str]]) -> None:
+    cols = st.columns(len(items))
+    for col, (label, value, delta, help_text) in zip(cols, items):
+        col.metric(label, value, delta=delta, help=help_text)
 
-elif pagina == "Educação Superior":
-    st.header("Educação Superior")
-    st.markdown("Censo da Educação Superior 2025 — INEP · Recorde histórico")
-    
-    df_sup = pd.DataFrame(data["series_superior"])
-    
-    fig = px.line(df_sup, x="ano", y=["total", "ead", "presencial"],
-                  title="Matrículas no Ensino Superior (milhões)",
-                  labels={"value": "Matrículas", "variable": "Modalidade"},
-                  color_discrete_sequence=["#D6FEFF", "#1FA9D8", "#007BAF"])
-    fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#E8F4F8", height=450)
-    st.plotly_chart(fig, use_container_width=True)
-    
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.metric("Total 2025", "10,64 mi", "+4%")
-    with col2:
-        st.metric("EaD", "5,46 mi", "51,3%")
-    with col3:
-        st.metric("Rede Privada", "80,5%", "96,6% do crescimento")
-    
-    st.subheader("Análise de mercado")
-    st.markdown("""
-    - **EaD ultrapassou o presencial** pela primeira vez e se consolidou como principal modalidade.
-    - Presencial voltou a crescer (+1,8%) após anos de queda.
-    - **Concentração elevada**: mega-mantenedoras controlam parcela significativa das matrículas privadas.
-    - Semipresencial estreou com ~51 mil matrículas (quase 100% na rede privada).
-    - Ingressantes: 5,18 milhões (+3,3%). Concluintes: ~1,34 milhão.
-    """)
 
-elif pagina == "Indicadores de Qualidade":
-    st.header("Indicadores de Qualidade — IDEB 2025")
-    st.markdown("Maior evolução acumulada em 20 anos · INEP")
-    
-    df_ideb = pd.DataFrame(data["ideb"])
-    
+def panorama(year: str) -> None:
+    basica = row_at(SERIES_BASICA, year) or SERIES_BASICA[-1]
+    prev_b = row_before(SERIES_BASICA, basica["ano"])
+    superior = row_at(SERIES_SUPERIOR, year)
+    prev_s = row_before(SERIES_SUPERIOR, year) if superior else None
+    _, basica_help = pct_shift(basica["total"], prev_b["total"] if prev_b else None)
+    if superior:
+        sup_delta, sup_help = pct_shift(superior["total"], prev_s["total"] if prev_s else None)
+        ead_share = superior["ead"] / superior["total"] * 100
+        sup_value = mi(superior["total"], 2)
+        ead_value = f"{br(ead_share, 1)}%"
+        ead_help = mi(superior["ead"], 2)
+    else:
+        sup_delta, sup_help = None, "sem corte neste ano"
+        sup_value, ead_value, ead_help = "—", "—", "série a partir de 2015"
+    ideb = "6,3" if year == "2025" else "6,0" if year == "2023" else "—"
+    b_delta, _ = pct_shift(basica["total"], prev_b["total"] if prev_b else None)
+    metrics(
+        [
+            ("Educação básica", mi(basica["total"]), b_delta, basica_help),
+            ("Ensino superior", sup_value, sup_delta if superior else None, sup_help),
+            ("EaD no superior", ead_value, None, ead_help),
+            ("IDEB anos iniciais", ideb, None, "meta 6,0 · divulgação 2023 e 2025"),
+        ]
+    )
+    series_key = st.radio(
+        "Série do superior",
+        ["total", "ead", "presencial"],
+        format_func=lambda key: {"total": "Total", "ead": "EaD", "presencial": "Presencial"}[key],
+        horizontal=True,
+    )
+    frame = pd.DataFrame(SERIES_SUPERIOR)
     fig = go.Figure()
-    fig.add_trace(go.Bar(name="2023", x=df_ideb["etapa"], y=df_ideb["2023"], marker_color="#007BAF"))
-    fig.add_trace(go.Bar(name="2025", x=df_ideb["etapa"], y=df_ideb["2025"], marker_color="#1FA9D8"))
-    fig.add_trace(go.Scatter(name="Meta", x=df_ideb["etapa"], y=df_ideb["meta"], mode="markers", marker=dict(size=12, color="#D6FEFF", symbol="diamond")))
-    fig.update_layout(
-        barmode="group",
-        template="plotly_dark",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#E8F4F8",
-        title="IDEB por etapa (0 a 10)",
-        height=450
+    fig.add_trace(
+        go.Scatter(
+            x=frame["ano"],
+            y=frame[series_key] / 1e6,
+            mode="lines",
+            fill="tozeroy",
+            name={"total": "Total", "ead": "EaD", "presencial": "Presencial"}[series_key],
+            line=dict(color=ACCENT, width=2),
+            fillcolor="rgba(31,169,216,0.25)",
+        )
     )
-    st.plotly_chart(fig, use_container_width=True)
-    
-    st.success("**Anos Iniciais superaram a meta** (6,3 > 6,0). Anos Finais e Ensino Médio avançaram, mas ainda abaixo das metas históricas.")
-    st.markdown("""
-    - Anos Iniciais: 6,3 (rede pública 6,1)
-    - Anos Finais: 5,3 (meta 5,5)
-    - Ensino Médio: 4,5 (meta 5,2)
-    - Paraná e Ceará lideram em várias etapas.
-    """)
-
-elif pagina == "Educação Profissional":
-    st.header("Educação Profissional e Tecnológica")
-    st.markdown("Censo Escolar 2025 + Plataforma Nilo Peçanha (Rede Federal)")
-    
-    prof = data["profissional_2025"]
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.metric("Matrículas EPT 2025", f"{prof['total_matriculas']/1e6:.2f} mi", f"+{prof['crescimento_5_anos_pct']}% em 5 anos")
-    with col2:
-        st.metric("Integração com EM", f"{prof['integracao_em_pct']}%", "dobrou desde 2021")
-    with col3:
-        st.metric("Rede Federal (PNP)", f"{prof['rede_federal_pct']}%", "Institutos Federais")
-    
-    st.subheader("Distribuição por rede (pública)")
-    fig = px.pie(
-        names=["Estadual", "Federal", "Municipal"],
-        values=[prof["rede_estadual_pct"], prof["rede_federal_pct"], prof["rede_municipal_pct"]],
-        title="Participação nas matrículas de EPT pública",
-        color_discrete_sequence=["#007BAF", "#1FA9D8", "#D6FEFF"]
+    fig.update_yaxes(title="milhões")
+    chart(fig)
+    st.caption("INEP · Censo da Educação Superior. Anos anteriores a 2023 são reconstrução das notas estatísticas.")
+    st.subheader("Leitura")
+    st.markdown(
+        """
+1. A educação básica perdeu cerca de 1,07 milhão de matrículas entre 2024 e 2025. A leitura principal é demográfica.
+2. No superior, o EaD chegou a 51,3% das matrículas em 2025. A rede privada concentra 80,5% do estoque.
+3. O FUNDEB de abertura foi estimado em R$ 325,5 bilhões, com R$ 56,5 bilhões de complementação da União.
+        """
     )
-    fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", font_color="#E8F4F8")
-    st.plotly_chart(fig, use_container_width=True)
-    
-    st.markdown("""
-    - **Crescimento expressivo**: +68,4% de matrículas entre 2021 e 2025 (de 1,89 mi para 3,19 mi).
-    - Redes estaduais concentram a maior parte da oferta pública.
-    - Plataforma Nilo Peçanha monitora especificamente a Rede Federal (IFs, Cefets) com indicadores de eficiência acadêmica, evasão e perfil socioeconômico.
-    - Integração ensino médio + técnico chegou a ~20% na rede pública.
-    """)
 
-elif pagina == "Financiamento":
-    st.header("Financiamento da Educação")
-    st.markdown("FUNDEB, FIES, PROUNI e programas do FNDE")
-    
-    fin = data["financiamento_2025"]
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.metric("FUNDEB Receita Total 2025", f"R$ {fin['fundeb_receita_total']/1e9:.1f} bi", "Complementação União ~R$ 56,5 bi")
-    with col2:
-        st.metric("VAAF mínimo", f"R$ {fin['vaaf_min']:.0f}", "por aluno/ano")
-    with col3:
-        st.metric("VAAT mínimo", f"R$ {fin['vaat_min']:.0f}", "por aluno/ano")
-    
-    st.subheader("Programas de acesso ao Ensino Superior")
-    st.metric("FIES (matrículas aprox.)", f"{fin['fies_matriculas_aprox']/1e3:.0f} mil")
-    st.metric("PROUNI (matrículas aprox.)", f"{fin['prouni_matriculas_aprox']/1e3:.0f} mil")
-    
-    st.markdown("""
-    - **FUNDEB** é a principal fonte de financiamento da educação básica pública (contribuições dos entes + complementação da União).
-    - Modalidades: VAAF (valor anual por aluno), VAAT (valor anual total por aluno) e VAAR (resultado).
-    - Recursos destinam-se a manutenção, desenvolvimento do ensino e valorização dos profissionais.
-    - FIES e PROUNI são os principais instrumentos de acesso e financiamento no ensino superior privado.
-    - Dados detalhados de repasses estão disponíveis no portal do FNDE e no Tesouro Transparente.
-    """)
 
-elif pagina == "Mapas por UF":
-    st.header("Mapas e Granularidade por UF")
-    st.markdown("Visualização por Unidade da Federação · Dados ilustrativos agregados (produção usa Base dos Dados)")
-    
-    df_uf = pd.DataFrame(data["uf_basica_2025"])
-    
-    st.subheader("Matrículas Educação Básica por UF (2025 — amostra)")
-    fig = px.bar(df_uf.sort_values("matriculas", ascending=False), 
-                 x="uf", y="matriculas",
-                 title="Matrículas por UF (milhões aproximados)",
-                 color="matriculas",
-                 color_continuous_scale="Blues")
-    fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#E8F4F8", height=450)
-    st.plotly_chart(fig, use_container_width=True)
-    
-    st.subheader("IDEB Anos Iniciais por UF")
-    fig2 = px.bar(df_uf.sort_values("ideb_ai", ascending=False),
-                  x="uf", y="ideb_ai",
-                  title="IDEB Anos Iniciais 2025 (amostra)",
-                  color="ideb_ai",
-                  color_continuous_scale="Teal")
-    fig2.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#E8F4F8", height=450)
-    st.plotly_chart(fig2, use_container_width=True)
-    
-    st.info("""
-    **Mapa choropleth completo** e dados por município serão ativados automaticamente quando o pipeline Base dos Dados estiver conectado ao seu projeto GCP.
-    
-    O ETL (`etl/pipeline_basedosdados.py`) já extrai por UF. Para municípios, basta ajustar a query para incluir `id_municipio` ou `nome_municipio` e usar GeoJSON de municípios.
-    """)
+def basica(year: str) -> None:
+    row = row_at(SERIES_BASICA, year) or SERIES_BASICA[-1]
+    prev = row_before(SERIES_BASICA, row["ano"])
+    total_delta, total_help = pct_shift(row["total"], prev["total"] if prev else None)
+    pub_delta, pub_help = pct_shift(row["publica"], prev["publica"] if prev else None)
+    metrics(
+        [
+            (f"Total {row['ano']}", mi(row["total"], 2), total_delta, total_help),
+            ("Rede pública", mi(row["publica"], 2), pub_delta, pub_help),
+            ("Rede privada", mi(row["privada"], 2), None, f"{row['privada'] / row['total'] * 100:.0f}% do estoque"),
+            ("Escolas", "178.766" if year == "2025" else "—", None, "cadastro do censo 2025"),
+        ]
+    )
+    frame = pd.DataFrame(SERIES_BASICA)
+    fig = go.Figure()
+    for key, name, color in (
+        ("total", "Total", FG),
+        ("publica", "Pública", ACCENT),
+        ("privada", "Privada", DEEP),
+    ):
+        fig.add_trace(go.Scatter(x=frame["ano"], y=frame[key] / 1e6, name=name, line=dict(color=color, width=2)))
+    fig.update_yaxes(title="milhões")
+    chart(fig)
+    st.caption("Censo Escolar. Tempo integral já passa de um quarto das matrículas. O ensino médio público concentra a queda.")
 
-elif pagina == "Fontes e Metodologia":
-    st.header("Fontes e Metodologia")
-    st.markdown("""
-    Este Atlas utiliza exclusivamente dados oficiais abertos e compilados de qualidade.
-    
-    ### Fontes principais
-    - **INEP** — Censo Escolar, Censo da Educação Superior, IDEB, ENEM, SAEB
-    - **Base dos Dados** — Harmonização e acesso via BigQuery/Python
-    - **FNDE** — FUNDEB, PDDE, FIES, PNAE
-    - **Plataforma Nilo Peçanha** — Educação Profissional da Rede Federal
-    - **IBGE** — Demografia e escolaridade da população
-    
-    ### Metodologia
-    - Agregações nacionais e por rede/modalidade a partir dos Censos oficiais.
-    - Séries históricas reconstruídas a partir de publicações e notas estatísticas do INEP.
-    - Indicadores calculados ou reportados diretamente pelas fontes oficiais.
-    - Atualização anual após divulgação dos Censos e do IDEB.
-    
-    ### Próximos passos do projeto
-    - Pipelines ETL automatizados com Base dos Dados
-    - Granularidade por UF e município
-    - Mapas interativos
-    - Análises de concentração de mercado privado
-    - API pública de dados
-    
-    Consulte o arquivo `catalogo_fontes_educacao.csv` e a documentação completa no repositório.
-    """)
-    
-    catalog_path = Path(__file__).parent.parent / "data" / "catalogo_fontes_educacao.csv"
-    if catalog_path.exists():
-        st.download_button(
-            label="Baixar catálogo de fontes (CSV)",
-            data=catalog_path.read_bytes(),
-            file_name="catalogo_fontes_educacao.csv",
-            mime="text/csv"
+
+def superior(year: str) -> None:
+    row = row_at(SERIES_SUPERIOR, year)
+    prev = row_before(SERIES_SUPERIOR, year) if row else None
+    if row:
+        total_delta, total_help = pct_shift(row["total"], prev["total"] if prev else None)
+        metrics(
+            [
+                ("Total", mi(row["total"], 2), total_delta, total_help),
+                ("EaD", mi(row["ead"], 2), None, f"{row['ead'] / row['total'] * 100:.1f}% das matrículas".replace(".", ",")),
+                ("Presencial", mi(row["presencial"], 2), None, "voltou a crescer em 2025"),
+                ("Rede privada", "80,5%" if year == "2025" else "—", None, "corte divulgado para 2025"),
+            ]
         )
     else:
-        st.caption("Catálogo de fontes disponível no repositório.")
+        st.info("O Censo Superior não tem corte para este ano na série publicada.")
+    frame = pd.DataFrame(SERIES_SUPERIOR)
+    fig = go.Figure()
+    fig.add_bar(x=frame["ano"], y=frame["presencial"] / 1e6, name="Presencial", marker_color=DEEP)
+    fig.add_bar(x=frame["ano"], y=frame["ead"] / 1e6, name="EaD", marker_color=ACCENT)
+    fig.update_layout(barmode="stack")
+    fig.update_yaxes(title="milhões")
+    chart(fig)
+    left, right = st.columns(2)
+    with left:
+        mix = go.Figure(
+            go.Pie(
+                labels=["Privada", "Pública"],
+                values=[80.5, 19.5],
+                hole=0.62,
+                marker=dict(colors=[ACCENT, "#163246"]),
+                textinfo="label+percent",
+            )
+        )
+        mix.update_layout(height=280, showlegend=False, paper_bgcolor="rgba(0,0,0,0)", margin=dict(t=8, b=8))
+        st.plotly_chart(mix, use_container_width=True)
+    with right:
+        st.markdown("**Quem detém a matrícula · 2025**")
+        st.write("Privada: **80,5%**")
+        st.write("Pública: **19,5%**")
+        st.write("Instituições: **2.550**")
+        st.caption("Semipresencial estreou com cerca de 51 mil matrículas. Ingressantes em 2025: 5,18 milhões.")
 
-st.markdown("---")
-st.caption("Atlas do Mercado de Educação no Brasil · Dados oficiais INEP/MEC · Construído como referência nacional de dados educacionais")
+
+def profissional() -> None:
+    metrics(
+        [
+            ("Matrículas 2025", mi(3_187_976, 2), "+68,4%", "desde 2021"),
+            ("Integração com o médio", "20,1%", None, "dobrou na rede pública"),
+            ("Rede federal", "15,4%", None, "Institutos e Cefets"),
+            ("Base 2021", mi(1_892_458, 2), None, "ponto de partida da série"),
+        ]
+    )
+    frame = pd.DataFrame(
+        [
+            {"rede": "Estadual", "valor": 81.7},
+            {"rede": "Federal", "valor": 15.4},
+            {"rede": "Municipal", "valor": 2.8},
+        ]
+    )
+    fig = go.Figure(go.Bar(y=frame["rede"], x=frame["valor"], orientation="h", marker_color=ACCENT, name="Participação"))
+    fig.update_xaxes(title="%")
+    chart(fig)
+    st.caption("Censo Escolar 2025. A Plataforma Nilo Peçanha acompanha a Rede Federal. O total nacional vem do Censo.")
+
+
+def qualidade() -> None:
+    metrics(
+        [
+            ("Anos iniciais", "6,3", "+0,3", "meta 6,0"),
+            ("Anos finais", "5,3", "+0,3", "meta 5,5"),
+            ("Ensino médio", "4,5", "+0,2", "meta 5,2"),
+            ("Pública, anos iniciais", "6,1", None, "abaixo do total"),
+        ]
+    )
+    frame = pd.DataFrame(IDEB)
+    fig = go.Figure()
+    fig.add_bar(x=frame["etapa"], y=frame["y2023"], name="2023", marker_color=DEEP)
+    fig.add_bar(x=frame["etapa"], y=frame["y2025"], name="2025", marker_color=ACCENT)
+    fig.add_trace(go.Scatter(x=frame["etapa"], y=frame["meta"], name="Meta", mode="lines+markers", line=dict(color=FG)))
+    fig.update_yaxes(range=[0, 10])
+    chart(fig)
+    st.caption("INEP · IDEB. Paraná e Ceará lideram várias etapas. A meta dos anos iniciais foi a única superada no agregado nacional.")
+
+
+def financiamento() -> None:
+    metrics(
+        [
+            ("Receita FUNDEB", "R$ 325,5 bi", None, "estimativa de abertura"),
+            ("União", "R$ 56,5 bi", None, "VAAF, VAAT e VAAR"),
+            ("VAAF mínimo", "R$ 5.670", None, "VAAT R$ 8.021"),
+            ("PROUNI", "456 mil", None, "FIES 158 mil"),
+        ]
+    )
+    total = 325.5
+    uniao = 56.5
+    entes = total - uniao
+    fig = go.Figure(
+        go.Bar(
+            y=["FUNDEB"],
+            x=[entes],
+            name="Entes federados",
+            orientation="h",
+            marker_color=DEEP,
+        )
+    )
+    fig.add_bar(y=["FUNDEB"], x=[uniao], name="Complementação da União", orientation="h", marker_color=ACCENT)
+    fig.update_layout(barmode="stack")
+    fig.update_xaxes(title="R$ bilhões")
+    chart(fig)
+    st.caption("MEC / MF. Estimativa de abertura, não o fechamento auditado. FIES e PROUNI são ordens de grandeza de matrículas.")
+
+
+def territorio() -> None:
+    sort = st.radio("Ordenar", ["Matrículas", "IDEB"], horizontal=True)
+    frame = pd.DataFrame(UF)
+    frame = frame.sort_values("matriculas" if sort == "Matrículas" else "ideb", ascending=False)
+    fig = go.Figure(
+        go.Bar(
+            y=frame["uf"],
+            x=frame["matriculas"] / 1e6 if sort == "Matrículas" else frame["ideb"],
+            orientation="h",
+            marker_color=ACCENT,
+            name=sort,
+        )
+    )
+    fig.update_yaxes(autorange="reversed")
+    fig.update_layout(height=520)
+    chart(fig)
+    show = frame.copy()
+    show["matrículas"] = show["matriculas"].map(lambda n: mi(n, 1))
+    show["IDEB"] = show["ideb"].map(lambda n: br(n, 1))
+    st.dataframe(show[["uf", "matrículas", "IDEB"]], hide_index=True, use_container_width=True)
+    st.caption("Quinze UFs, ordem de grandeza. Não substitui a sinopse municipal do INEP.")
+
+
+def main() -> None:
+    st.set_page_config(page_title="Atlas Educação", page_icon="◆", layout="wide")
+    st.markdown(
+        """
+        <style>
+        [data-testid="stMetric"] {
+            background: #0a1f2e;
+            border: 1px solid rgba(232,244,248,0.08);
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+        }
+        [data-testid="stMetricDelta"] svg { display: none; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.sidebar.markdown("### ATLAS")
+    st.sidebar.caption("Mercado de educação · Brasil")
+    section = st.sidebar.radio("Seção", SECTIONS, label_visibility="collapsed")
+    st.sidebar.caption("INEP · MEC · FNDE. Agregados oficiais.")
+
+    titles = {
+        "Panorama": "A base encolhe. O superior bate recorde.",
+        "Educação básica": "Queda de matrícula, não de cobertura.",
+        "Ensino superior": "O produto que cresce é a distância.",
+        "Profissional": "De 1,89 para 3,19 milhões em cinco anos.",
+        "Qualidade": "Anos iniciais passaram a meta. O médio, não.",
+        "Financiamento": "R$ 325,5 bilhões estimados para a básica pública.",
+        "Território": "Onde está a matrícula, e onde o IDEB sobe.",
+    }
+    st.title(titles[section])
+    if section in {"Panorama", "Educação básica", "Ensino superior"}:
+        year = st.radio("Ano", ["2021", "2022", "2023", "2024", "2025"], index=4, horizontal=True)
+    else:
+        year = "2025"
+
+    if section == "Panorama":
+        panorama(year)
+    elif section == "Educação básica":
+        basica(year)
+    elif section == "Ensino superior":
+        superior(year)
+    elif section == "Profissional":
+        profissional()
+    elif section == "Qualidade":
+        qualidade()
+    elif section == "Financiamento":
+        financiamento()
+    else:
+        territorio()
+
+
+if __name__ == "__main__":
+    main()
