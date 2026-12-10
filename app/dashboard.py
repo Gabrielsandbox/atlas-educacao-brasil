@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+import html
+import re
+from email.utils import parsedate_to_datetime
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -10,8 +16,6 @@ ACCENT = "#1FA9D8"
 DEEP = "#007BAF"
 FG = "#E8F4F8"
 MUTED = "#8AA4B2"
-NEG = "#F07178"
-POS = "#7DCEA0"
 
 SERIES_BASICA = [
     {"ano": "2021", "publica": 38_532_056, "privada": 8_136_345, "total": 46_668_401},
@@ -51,16 +55,14 @@ UF = [
     {"uf": "ES", "matriculas": 700_000, "ideb": 6.6},
     {"uf": "DF", "matriculas": 500_000, "ideb": 6.4},
 ]
-
-SECTIONS = [
-    "Panorama",
-    "Educação básica",
-    "Ensino superior",
-    "Profissional",
-    "Qualidade",
-    "Financiamento",
-    "Território",
+WIRES = [
+    ("Agência Brasil", "https://agenciabrasil.ebc.com.br/rss/educacao/feed.xml"),
+    ("G1", "https://g1.globo.com/rss/g1/educacao/"),
 ]
+STOP = {
+    "para", "como", "mais", "sobre", "depois", "entre", "pelo", "pela", "uma",
+    "que", "com", "dos", "das", "nos", "nas", "por", "nao", "seu", "sua",
+}
 
 
 def br(n: float, digits: int = 1) -> str:
@@ -160,14 +162,6 @@ def panorama(year: str) -> None:
     fig.update_yaxes(title="milhões")
     chart(fig)
     st.caption("INEP · Censo da Educação Superior. Anos anteriores a 2023 são reconstrução das notas estatísticas.")
-    st.subheader("Leitura")
-    st.markdown(
-        """
-1. A educação básica perdeu cerca de 1,07 milhão de matrículas entre 2024 e 2025. A leitura principal é demográfica.
-2. No superior, o EaD chegou a 51,3% das matrículas em 2025. A rede privada concentra 80,5% do estoque.
-3. O FUNDEB de abertura foi estimado em R$ 325,5 bilhões, com R$ 56,5 bilhões de complementação da União.
-        """
-    )
 
 
 def basica(year: str) -> None:
@@ -185,15 +179,11 @@ def basica(year: str) -> None:
     )
     frame = pd.DataFrame(SERIES_BASICA)
     fig = go.Figure()
-    for key, name, color in (
-        ("total", "Total", FG),
-        ("publica", "Pública", ACCENT),
-        ("privada", "Privada", DEEP),
-    ):
+    for key, name, color in (("total", "Total", FG), ("publica", "Pública", ACCENT), ("privada", "Privada", DEEP)):
         fig.add_trace(go.Scatter(x=frame["ano"], y=frame[key] / 1e6, name=name, line=dict(color=color, width=2)))
     fig.update_yaxes(title="milhões")
     chart(fig)
-    st.caption("Censo Escolar. Tempo integral já passa de um quarto das matrículas. O ensino médio público concentra a queda.")
+    st.caption("Censo Escolar. Tempo integral já passa de um quarto das matrículas.")
 
 
 def superior(year: str) -> None:
@@ -204,7 +194,7 @@ def superior(year: str) -> None:
         metrics(
             [
                 ("Total", mi(row["total"], 2), total_delta, total_help),
-                ("EaD", mi(row["ead"], 2), None, f"{row['ead'] / row['total'] * 100:.1f}% das matrículas".replace(".", ",")),
+                ("EaD", mi(row["ead"], 2), None, f"{br(row['ead'] / row['total'] * 100, 1)}% das matrículas"),
                 ("Presencial", mi(row["presencial"], 2), None, "voltou a crescer em 2025"),
                 ("Rede privada", "80,5%" if year == "2025" else "—", None, "corte divulgado para 2025"),
             ]
@@ -218,25 +208,7 @@ def superior(year: str) -> None:
     fig.update_layout(barmode="stack")
     fig.update_yaxes(title="milhões")
     chart(fig)
-    left, right = st.columns(2)
-    with left:
-        mix = go.Figure(
-            go.Pie(
-                labels=["Privada", "Pública"],
-                values=[80.5, 19.5],
-                hole=0.62,
-                marker=dict(colors=[ACCENT, "#163246"]),
-                textinfo="label+percent",
-            )
-        )
-        mix.update_layout(height=280, showlegend=False, paper_bgcolor="rgba(0,0,0,0)", margin=dict(t=8, b=8))
-        st.plotly_chart(mix, use_container_width=True)
-    with right:
-        st.markdown("**Quem detém a matrícula · 2025**")
-        st.write("Privada: **80,5%**")
-        st.write("Pública: **19,5%**")
-        st.write("Instituições: **2.550**")
-        st.caption("Semipresencial estreou com cerca de 51 mil matrículas. Ingressantes em 2025: 5,18 milhões.")
+    st.caption("Semipresencial estreou com cerca de 51 mil matrículas. Ingressantes em 2025: 5,18 milhões.")
 
 
 def profissional() -> None:
@@ -249,16 +221,12 @@ def profissional() -> None:
         ]
     )
     frame = pd.DataFrame(
-        [
-            {"rede": "Estadual", "valor": 81.7},
-            {"rede": "Federal", "valor": 15.4},
-            {"rede": "Municipal", "valor": 2.8},
-        ]
+        [{"rede": "Estadual", "valor": 81.7}, {"rede": "Federal", "valor": 15.4}, {"rede": "Municipal", "valor": 2.8}]
     )
-    fig = go.Figure(go.Bar(y=frame["rede"], x=frame["valor"], orientation="h", marker_color=ACCENT, name="Participação"))
+    fig = go.Figure(go.Bar(y=frame["rede"], x=frame["valor"], orientation="h", marker_color=ACCENT))
     fig.update_xaxes(title="%")
     chart(fig)
-    st.caption("Censo Escolar 2025. A Plataforma Nilo Peçanha acompanha a Rede Federal. O total nacional vem do Censo.")
+    st.caption("Censo Escolar 2025. A Plataforma Nilo Peçanha acompanha a Rede Federal.")
 
 
 def qualidade() -> None:
@@ -277,7 +245,7 @@ def qualidade() -> None:
     fig.add_trace(go.Scatter(x=frame["etapa"], y=frame["meta"], name="Meta", mode="lines+markers", line=dict(color=FG)))
     fig.update_yaxes(range=[0, 10])
     chart(fig)
-    st.caption("INEP · IDEB. Paraná e Ceará lideram várias etapas. A meta dos anos iniciais foi a única superada no agregado nacional.")
+    st.caption("INEP · IDEB. A meta dos anos iniciais foi a única superada no agregado nacional.")
 
 
 def financiamento() -> None:
@@ -289,36 +257,23 @@ def financiamento() -> None:
             ("PROUNI", "456 mil", None, "FIES 158 mil"),
         ]
     )
-    total = 325.5
-    uniao = 56.5
-    entes = total - uniao
-    fig = go.Figure(
-        go.Bar(
-            y=["FUNDEB"],
-            x=[entes],
-            name="Entes federados",
-            orientation="h",
-            marker_color=DEEP,
-        )
-    )
-    fig.add_bar(y=["FUNDEB"], x=[uniao], name="Complementação da União", orientation="h", marker_color=ACCENT)
+    fig = go.Figure(go.Bar(y=["FUNDEB"], x=[269.0], name="Entes federados", orientation="h", marker_color=DEEP))
+    fig.add_bar(y=["FUNDEB"], x=[56.5], name="Complementação da União", orientation="h", marker_color=ACCENT)
     fig.update_layout(barmode="stack")
     fig.update_xaxes(title="R$ bilhões")
     chart(fig)
-    st.caption("MEC / MF. Estimativa de abertura, não o fechamento auditado. FIES e PROUNI são ordens de grandeza de matrículas.")
+    st.caption("MEC / MF. Estimativa de abertura, não o fechamento auditado.")
 
 
 def territorio() -> None:
     sort = st.radio("Ordenar", ["Matrículas", "IDEB"], horizontal=True)
-    frame = pd.DataFrame(UF)
-    frame = frame.sort_values("matriculas" if sort == "Matrículas" else "ideb", ascending=False)
+    frame = pd.DataFrame(UF).sort_values("matriculas" if sort == "Matrículas" else "ideb", ascending=False)
     fig = go.Figure(
         go.Bar(
             y=frame["uf"],
             x=frame["matriculas"] / 1e6 if sort == "Matrículas" else frame["ideb"],
             orientation="h",
             marker_color=ACCENT,
-            name=sort,
         )
     )
     fig.update_yaxes(autorange="reversed")
@@ -329,6 +284,215 @@ def territorio() -> None:
     show["IDEB"] = show["ideb"].map(lambda n: br(n, 1))
     st.dataframe(show[["uf", "matrículas", "IDEB"]], hide_index=True, use_container_width=True)
     st.caption("Quinze UFs, ordem de grandeza. Não substitui a sinopse municipal do INEP.")
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _tokens(value: str) -> set[str]:
+    plain = value.lower()
+    plain = re.sub(r"[^a-z0-9áàâãéêíóôõúç\s]", " ", plain)
+    return {word for word in plain.split() if len(word) > 3 and word not in STOP}
+
+
+def _alike(left: set[str], right: set[str]) -> float:
+    if not left or not right:
+        return 0
+    shared = len(left & right)
+    return shared / (len(left | right) or 1)
+
+
+def _topics(text: str) -> list[str]:
+    hay = text.lower()
+    topics = []
+    if re.search(r"escola|alfabetiza|fundamental|médio|medio|creche", hay):
+        topics.append("Básica")
+    if re.search(r"universid|faculdade|enem|sisu|reitor|gradua", hay):
+        topics.append("Superior")
+    if re.search(r"técnico|tecnico|instituto federal|pronatec|profissional", hay):
+        topics.append("Profissional")
+    if re.search(r"fundeb|fies|orçamento|orcamento|repasse|financi", hay):
+        topics.append("Financiamento")
+    return topics
+
+
+def _parse(xml_text: str, source: str) -> list[dict]:
+    rows = []
+    root = ET.fromstring(xml_text)
+    for item in root.iter():
+        if _local(item.tag) != "item":
+            continue
+        title = link = summary = image = ""
+        published = ""
+        for child in list(item):
+            name = _local(child.tag)
+            text = "".join(child.itertext()).strip()
+            if name == "title" and not title:
+                title = text
+            elif name == "link" and not link:
+                link = (child.text or "").strip() or text
+            elif name in {"description", "subtitle"} and not summary:
+                raw = html.unescape(text)
+                images = re.findall(r'src="([^"]+)"', raw)
+                image = next((src for src in images if not re.search(r"logo|icon|\.svg", src, re.I)), "")
+                summary = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).strip()
+            elif name == "pubDate":
+                published = text
+        if title and link:
+            if summary.startswith(title):
+                summary = summary[len(title) :].strip(" -—")
+            rows.append(
+                {
+                    "title": title,
+                    "url": link,
+                    "summary": summary[:240],
+                    "image": image,
+                    "published": published,
+                    "source": source,
+                }
+            )
+        if len(rows) >= 24:
+            break
+    return rows
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def load_feed() -> list[dict]:
+    rows: list[dict] = []
+    errors: list[str] = []
+    for name, url in WIRES:
+        try:
+            request = Request(url, headers={"User-Agent": "AtlasEducacao/1.0"})
+            with urlopen(request, timeout=12) as response:
+                rows.extend(_parse(response.read().decode("utf-8", "replace"), name))
+        except Exception:
+            errors.append(name)
+    groups: list[dict] = []
+    for row in rows:
+        key = _tokens(row["title"])
+        group = next((item for item in groups if _alike(item["keys"], key) >= 0.42), None)
+        if group:
+            group["items"].append(row)
+            group["keys"] |= key
+        else:
+            groups.append({"keys": set(key), "items": [row]})
+    stories = []
+    for group in groups:
+        items = group["items"]
+        lead = items[0]
+        seen = set()
+        sources = []
+        for item in items:
+            if item["url"] in seen:
+                continue
+            seen.add(item["url"])
+            sources.append({"name": item["source"], "url": item["url"], "title": item["title"]})
+        stories.append(
+            {
+                "title": lead["title"],
+                "summary": lead["summary"],
+                "image": next((item["image"] for item in items if item["image"]), ""),
+                "published": lead["published"],
+                "topics": _topics(f"{lead['title']} {lead['summary']}"),
+                "sources": sources,
+            }
+        )
+    def stamp(value: str) -> float:
+        try:
+            return parsedate_to_datetime(value).timestamp()
+        except Exception:
+            return 0
+
+    stories.sort(key=lambda story: stamp(story["published"]), reverse=True)
+    return stories
+
+
+def _when(value: str) -> str:
+    try:
+        return parsedate_to_datetime(value).strftime("%-d %b").lower()
+    except Exception:
+        return ""
+
+
+def render_story(story: dict) -> None:
+    st.markdown(f"**{story['title']}**")
+    if story["summary"]:
+        st.write(story["summary"])
+    when = _when(story["published"])
+    count = len(story["sources"])
+    st.caption(f"{when} · {count} {'fonte' if count == 1 else 'fontes'}" if when else f"{count} fontes")
+    for source in story["sources"]:
+        st.markdown(f"[{source['name']}]({source['url']})")
+
+
+def feed() -> None:
+    st.caption("Agência Brasil e G1 Educação. Cada card abre a matéria.")
+    query = st.text_input("Buscar na edição", placeholder="MEC, alfabetização, Enem")
+    topic = st.radio("Recorte", ["Tudo", "Básica", "Superior", "Profissional", "Financiamento"], horizontal=True)
+    try:
+        stories = load_feed()
+    except Exception:
+        st.error("As fontes não responderam agora.")
+        return
+    if not stories:
+        st.warning("A edição não carregou. Tente atualizar a página em alguns minutos.")
+        return
+    needle = query.strip().lower()
+    visible = []
+    for story in stories:
+        if topic != "Tudo" and topic not in story["topics"]:
+            continue
+        hay = f"{story['title']} {story['summary']}".lower()
+        if needle and needle not in hay:
+            continue
+        visible.append(story)
+    if not visible:
+        st.info("Nada com esse termo na edição de hoje.")
+        return
+    lead, *rest = visible[:13]
+    render_story(lead)
+    st.divider()
+    columns = st.columns(3)
+    for index, story in enumerate(rest):
+        with columns[index % 3]:
+            render_story(story)
+
+
+def mercado() -> None:
+    section = st.radio(
+        "Recorte",
+        ["Panorama", "Educação básica", "Ensino superior", "Profissional", "Qualidade", "Financiamento", "Território"],
+        horizontal=True,
+    )
+    titles = {
+        "Panorama": "A base encolhe. O superior bate recorde.",
+        "Educação básica": "Queda de matrícula, não de cobertura.",
+        "Ensino superior": "O produto que cresce é a distância.",
+        "Profissional": "De 1,89 para 3,19 milhões em cinco anos.",
+        "Qualidade": "Anos iniciais passaram a meta. O médio, não.",
+        "Financiamento": "R$ 325,5 bilhões estimados para a básica pública.",
+        "Território": "Onde está a matrícula, e onde o IDEB sobe.",
+    }
+    st.subheader(titles[section])
+    if section in {"Panorama", "Educação básica", "Ensino superior"}:
+        year = st.radio("Ano", ["2021", "2022", "2023", "2024", "2025"], index=4, horizontal=True)
+    else:
+        year = "2025"
+    if section == "Panorama":
+        panorama(year)
+    elif section == "Educação básica":
+        basica(year)
+    elif section == "Ensino superior":
+        superior(year)
+    elif section == "Profissional":
+        profissional()
+    elif section == "Qualidade":
+        qualidade()
+    elif section == "Financiamento":
+        financiamento()
+    else:
+        territorio()
 
 
 def main() -> None:
@@ -347,40 +511,15 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
-    st.sidebar.markdown("### ATLAS")
-    st.sidebar.caption("Mercado de educação · Brasil")
-    section = st.sidebar.radio("Seção", SECTIONS, label_visibility="collapsed")
-    st.sidebar.caption("INEP · MEC · FNDE. Agregados oficiais.")
-
-    titles = {
-        "Panorama": "A base encolhe. O superior bate recorde.",
-        "Educação básica": "Queda de matrícula, não de cobertura.",
-        "Ensino superior": "O produto que cresce é a distância.",
-        "Profissional": "De 1,89 para 3,19 milhões em cinco anos.",
-        "Qualidade": "Anos iniciais passaram a meta. O médio, não.",
-        "Financiamento": "R$ 325,5 bilhões estimados para a básica pública.",
-        "Território": "Onde está a matrícula, e onde o IDEB sobe.",
-    }
-    st.title(titles[section])
-    if section in {"Panorama", "Educação básica", "Ensino superior"}:
-        year = st.radio("Ano", ["2021", "2022", "2023", "2024", "2025"], index=4, horizontal=True)
+    st.sidebar.markdown("### Atlas")
+    function = st.sidebar.radio("Função", ["Feed", "Mercado"], label_visibility="collapsed")
+    st.sidebar.caption("Feed atualiza o mercado. Mercado guarda o número, com fonte.")
+    if function == "Feed":
+        st.title("O que mudou no mercado")
+        feed()
     else:
-        year = "2025"
-
-    if section == "Panorama":
-        panorama(year)
-    elif section == "Educação básica":
-        basica(year)
-    elif section == "Ensino superior":
-        superior(year)
-    elif section == "Profissional":
-        profissional()
-    elif section == "Qualidade":
-        qualidade()
-    elif section == "Financiamento":
-        financiamento()
-    else:
-        territorio()
+        st.title("Mercado")
+        mercado()
 
 
 if __name__ == "__main__":
