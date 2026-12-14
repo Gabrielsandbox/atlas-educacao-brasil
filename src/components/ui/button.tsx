@@ -13,7 +13,7 @@ const VARIANTS: Record<Variant, string> = {
 export function buttonClass(variant: Variant = "primary", className?: string): string {
   return cn(
     "inline-flex h-10 items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold",
-    "transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    "transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
     VARIANTS[variant],
     className,
   );

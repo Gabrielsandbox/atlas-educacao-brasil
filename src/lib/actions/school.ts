@@ -14,7 +14,7 @@ const PROFILE_FIELDS = [
   "courses", "hours", "dependence", "enrollment", "tuition", "occupancy",
 ] as const;
 
-/** Salva a ficha da instituição. Na primeira vez, leva ao assistente. */
+/** Salva a ficha da instituição. Na primeira vez, leva à tela do dia. */
 export async function saveProfile(_previous: FormState, form: FormData): Promise<FormState> {
   const user = await getCurrentUser();
 
@@ -33,7 +33,7 @@ export async function saveProfile(_previous: FormState, form: FormData): Promise
 
   // A ficha muda a leitura inteira: lugar, ações, marketing, ferramentas e o resumo no topo.
   revalidatePath("/", "layout");
-  if (!existing) redirect("/assistente");
+  if (!existing) redirect("/hoje");
   return { message: "Ficha salva.", values: input };
 }
 

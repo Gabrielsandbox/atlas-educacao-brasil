@@ -3,6 +3,7 @@
 import { ArrowUp, ArrowUpRight, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { BrandMark } from "@/components/shell/brand";
 import { askAtlas } from "@/lib/actions/agent";
 import { cn } from "@/lib/cn";
 import type { ChatMessage } from "@/lib/escola/reply";
@@ -149,7 +150,12 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
             </p>
           ) : (
             <article key={index}>
-              <p className="text-sm font-semibold text-brand-strong">Atlas</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-brand-strong">
+                <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-board text-giz">
+                  <BrandMark className="size-3.5" />
+                </span>
+                Atlas
+              </p>
               <Answer text={message.content} />
               {message.sources.length > 0 ? (
                 <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Fontes">
@@ -181,10 +187,14 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
           ),
         )}
         {pending ? (
-          <p role="status" className="flex items-center gap-2 text-sm text-ink-3">
-            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+          <div role="status" className="flex items-center gap-3 text-sm text-ink-3">
+            <span aria-hidden className="flex h-8 items-center gap-1 rounded-full bg-surface px-3 shadow-card">
+              {[0, 1, 2].map((dot) => (
+                <span key={dot} className="size-1.5 rounded-full bg-brand" style={{ animation: `typing 1.2s ${dot * 0.15}s ease-in-out infinite` }} />
+              ))}
+            </span>
             Consultando o censo e as notícias…
-          </p>
+          </div>
         ) : null}
         <div ref={end} />
       </div>

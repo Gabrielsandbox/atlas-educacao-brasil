@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 
 import { Field, SelectField, TextareaField } from "@/components/ui/field";
+
+import { CityField } from "./city-field";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { FormState } from "@/lib/actions/auth";
@@ -27,6 +29,7 @@ export function InstitutionForm({ profile, editing }: { profile: Profile; editin
   // Depois de um erro, o formulário volta com o que a pessoa tinha digitado.
   const value = (key: keyof Profile) => state.values?.[key] ?? profile[key];
   const [segment, setSegment] = useState(profile.segment);
+  const [uf, setUf] = useState(profile.state);
   const school = isSchoolSegment(segment);
   const selectedShifts = value("shifts").split(",").filter(Boolean);
   const errors = state.fieldErrors ?? {};
@@ -71,13 +74,14 @@ export function InstitutionForm({ profile, editing }: { profile: Profile; editin
         error={errors.roleTitle}
         required
       />
-      <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
-        <Field label="Cidade" name="city" defaultValue={value("city")} autoComplete="address-level2" />
+      <div className="grid grid-cols-[minmax(0,1fr)_6rem] items-start gap-3">
+        <CityField defaultValue={value("city")} uf={uf} onPick={(city) => setUf(city.uf)} />
         <SelectField
           label="UF"
           name="state"
-          defaultValue={value("state")}
-          options={states.map((uf) => ({ value: uf, label: uf }))}
+          value={uf}
+          onChange={(event) => setUf(event.target.value)}
+          options={states.map((item) => ({ value: item, label: item }))}
           error={errors.state}
         />
       </div>

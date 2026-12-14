@@ -141,7 +141,7 @@ export function LugarView({ school }: { school: School }) {
           </h2>
           <ol className="mt-3 flex flex-col gap-4">
             {place.actions.map((action, index) => (
-              <li key={action.title} className="flex gap-4 rounded-card border border-line bg-surface p-5">
+              <li key={action.title} className="flex gap-4 card p-5">
                 <Rank n={index + 1} />
                 <div className="min-w-0">
                   <h3 className="font-serif text-xl leading-snug font-medium text-ink">{action.title}</h3>
@@ -196,7 +196,7 @@ export function AcoesView({ school }: { school: School }) {
       {!place.municipio ? <FixProfile>A cidade da ficha não bateu com um município. As ações ficam no corte do país.</FixProfile> : null}
 
       {lead ? (
-        <article className="rounded-card border border-line bg-surface p-6">
+        <article className="card p-6">
           <p className="text-sm font-semibold text-brand-strong">A primeira</p>
           <h2 className="mt-1 font-serif text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">{lead.title}</h2>
           <ActionBody action={lead} />
@@ -210,7 +210,7 @@ export function AcoesView({ school }: { school: School }) {
       {rest.length > 0 ? (
         <ol start={2} className="mt-4 flex flex-col gap-4">
           {rest.map((action, index) => (
-            <li key={action.id} className="flex gap-4 rounded-card border border-line bg-surface p-5">
+            <li key={action.id} className="flex gap-4 card p-5">
               <Rank n={index + 2} />
               <div className="min-w-0">
                 <h2 className="font-serif text-xl leading-snug font-medium text-ink">{action.title}</h2>
@@ -342,7 +342,7 @@ export function FerramentasView({ school, categoria }: { school: School; categor
       ) : (
         <ol className="grid gap-4 lg:grid-cols-2">
           {tools.map((tool) => (
-            <li key={tool.id} className="flex flex-col rounded-card border border-line bg-surface p-5">
+            <li key={tool.id} className="flex flex-col card p-5">
               <p className="text-sm font-medium text-brand-strong">{tool.category}</p>
               <h2 className="mt-1 font-serif text-xl leading-snug font-medium text-ink">{tool.name}</h2>
               <p className="mt-2 text-ink">{tool.forThis}</p>

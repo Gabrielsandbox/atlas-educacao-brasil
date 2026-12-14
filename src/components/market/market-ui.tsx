@@ -56,7 +56,7 @@ export function MarketPageSkeleton({ title }: { title: string }) {
         <div className="skeleton mt-2 h-9 w-full max-w-xl" />
       </header>
       <KpiStripSkeleton />
-      <div className="mt-6 rounded-card border border-line bg-surface p-5">
+      <div className="mt-6 card p-5">
         <div className="skeleton h-5 w-56" />
         <div className="skeleton mt-6 h-64 w-full" />
       </div>
@@ -86,7 +86,7 @@ export function Panel({ title, description, footnote, className, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-card border border-line bg-surface", className)}>
+    <section className={cn("card", className)}>
       <header className="px-5 pt-5">
         <h2 className="font-semibold text-ink">{title}</h2>
         {description ? <p className="mt-0.5 text-sm text-ink-2">{description}</p> : null}

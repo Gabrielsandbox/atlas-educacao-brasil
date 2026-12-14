@@ -1,5 +1,5 @@
 /** Primeira tela de quem entrou. */
-export const HOME_PATH = "/assistente";
+export const HOME_PATH = "/hoje";
 
 /**
  * Caminho interno seguro para redirecionar depois do login. Qualquer coisa que

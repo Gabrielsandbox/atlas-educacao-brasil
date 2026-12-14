@@ -4,9 +4,17 @@ import { Suspense } from "react";
 
 import { Ask } from "@/components/escola/ask";
 import { Brand } from "@/components/shell/brand";
-import { MobileDrawer, MobileDrawerFallback } from "@/components/shell/mobile-drawer";
-import { SidebarNav, SidebarNavView, ThreadLinks } from "@/components/shell/nav";
-import { SearchBox } from "@/components/shell/search-box";
+import {
+  MobileDrawer,
+  MobileDrawerFallback,
+} from "@/components/shell/mobile-drawer";
+import {
+  SidebarNav,
+  SidebarNavView,
+  ThreadLinks,
+} from "@/components/shell/nav";
+import { SpineBand } from "@/components/shell/spine-band";
+import { CommandPalette } from "@/components/shell/command-palette";
 import { UserMenu } from "@/components/shell/user-menu";
 import { getCurrentUser } from "@/lib/auth";
 import { getMemory, getSchool, getThreads } from "@/lib/data/school";
@@ -22,7 +30,8 @@ async function SidebarHistory() {
   const [memory, threads] = await Promise.all([getMemory(), getThreads()]);
   return (
     <div className="flex flex-col gap-5">
-      {memory.turns > 0 && memory.facts.length + memory.priorities.length > 0 ? (
+      {memory.turns > 0 &&
+      memory.facts.length + memory.priorities.length > 0 ? (
         <section aria-labelledby="dossie">
           <h2 id="dossie" className="px-3 text-sm font-semibold text-chalk">
             Dossiê
@@ -45,7 +54,9 @@ async function SidebarHistory() {
         </h2>
         <div className="mt-1">
           {threads.length === 0 ? (
-            <p className="px-3 text-sm text-chalk-2">As suas perguntas ficam aqui.</p>
+            <p className="px-3 text-sm text-chalk-2">
+              As suas perguntas ficam aqui.
+            </p>
           ) : (
             <ThreadLinks threads={threads} />
           )}
@@ -59,7 +70,11 @@ async function SidebarHistory() {
 function SidebarContent() {
   return (
     <>
-      <Link href="/assistente" className="self-start px-2 text-chalk" aria-label="Atlas Educação, ir para o assistente">
+      <Link
+        href="/hoje"
+        className="self-start px-2 text-chalk"
+        aria-label="Atlas Educação, ir para a tela de hoje"
+      >
         <Brand />
       </Link>
       <Link
@@ -86,14 +101,21 @@ async function SchoolSpine() {
   if (!school) return null;
   const line = spineLine(school.place);
   return (
-    <div className="border-b border-line bg-surface px-5 py-2.5 lg:px-10">
-      <p className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
-        <span>
-          <span className="font-medium text-ink">{school.profile.institutionName}.</span> {line}
-        </span>
-        <Ask q={`Na minha escola, ${line} O que eu faço com isso?`}>Perguntar</Ask>
-      </p>
-    </div>
+    <SpineBand>
+      <div className="border-b border-line bg-surface px-5 py-2.5 lg:px-10">
+        <p className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
+          <span>
+            <span className="font-medium text-ink">
+              {school.profile.institutionName}.
+            </span>{" "}
+            {line}
+          </span>
+          <Ask q={`Na minha escola, ${line} O que eu faço com isso?`}>
+            Perguntar
+          </Ask>
+        </p>
+      </div>
+    </SpineBand>
   );
 }
 
@@ -111,9 +133,11 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
               <SidebarContent />
             </MobileDrawer>
           </Suspense>
-          <SearchBox />
+          <CommandPalette />
           <div className="ml-auto">
-            <Suspense fallback={<div className="skeleton size-10 rounded-full" />}>
+            <Suspense
+              fallback={<div className="skeleton size-10 rounded-full" />}
+            >
               <CurrentUserMenu />
             </Suspense>
           </div>
@@ -123,7 +147,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <SchoolSpine />
         </Suspense>
 
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pt-8 pb-16 lg:px-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pt-8 pb-16 lg:px-10">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -30,7 +30,7 @@ async function Sources() {
           <h2 id={`fontes-${segment}`} className="mb-3 font-semibold text-ink">
             {segment}
           </h2>
-          <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+          <ul className="divide-y divide-line card">
             {items.map((source) => (
               <li key={source.slug} className="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="min-w-0">

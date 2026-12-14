@@ -56,7 +56,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
       {open ? (
         <div
           role="menu"
-          className="absolute top-12 right-0 z-40 w-64 rounded-card border border-line bg-surface p-1.5 shadow-pop"
+          className="absolute top-12 right-0 z-40 w-64 card p-1.5 shadow-pop"
         >
           <div className="border-b border-line px-2.5 pt-1.5 pb-3">
             <p className="truncate font-medium text-ink">{name}</p>

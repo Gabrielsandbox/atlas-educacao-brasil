@@ -79,6 +79,9 @@ Nothing numeric is hardcoded in the Mercado UI. The flow is:
 
 ### UI
 
+- `/hoje` is the home screen after sign-in (`HOME_PATH`). The command palette (`src/components/shell/command-palette.tsx`, Ctrl K, ⌘K or `/`) replaces the old search field; `/busca` still shows full results.
+- The app header uses `backdrop-blur`, which makes it the containing block for `position: fixed` descendants. Full-screen layers opened from the header (palette, mobile drawer) must render through `createPortal(..., document.body)`.
+- Blocks use the `card` utility (border plus a faint shadow); add `card-link` only when the whole card is a link. Motion is limited to responses to user actions (`pop-in`) and one entrance sequence on the landing (`rise`).
 - Design tokens are in `src/app/globals.css` (`@theme`). The green sidebar is the brand element; chart series colors are a validated colorblind-safe set and are assigned per entity in `src/lib/market/presentation.ts`, not per position.
 - Deltas use neutral ink, not red/green: enrollment going up or down is not good or bad by itself.
 - Every chart sits in `ChartCard`, which requires a `table` with the same data (the Gráfico/Tabela toggle).

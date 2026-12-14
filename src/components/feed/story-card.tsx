@@ -46,7 +46,7 @@ function TitleLink({ story, className }: { story: Story; className: string }) {
 /** Destaque do feed: o assunto mais recente, com imagem grande. */
 export function LeadStory({ story, now }: { story: Story; now: Date }) {
   return (
-    <article className="grid gap-6 rounded-card border border-line bg-surface p-5 md:grid-cols-2 md:p-6">
+    <article className="grid gap-6 card p-5 md:grid-cols-2 md:p-6">
       {story.imageUrl ? <StoryImage src={story.imageUrl} className="aspect-[16/10] md:h-full" /> : null}
       <div className={story.imageUrl ? "flex flex-col" : "flex flex-col md:col-span-2"}>
         <Meta story={story} now={now} />
@@ -65,7 +65,7 @@ export function LeadStory({ story, now }: { story: Story; now: Date }) {
 
 export function StoryCard({ story, now }: { story: Story; now: Date }) {
   return (
-    <article className="flex flex-col rounded-card border border-line bg-surface p-4">
+    <article className="flex flex-col card p-4">
       {story.imageUrl ? <StoryImage src={story.imageUrl} className="mb-4 aspect-[16/9]" /> : null}
       <Meta story={story} now={now} />
       <h2 className="mt-1.5 font-serif text-xl leading-snug font-medium text-ink">
@@ -94,7 +94,7 @@ export function StoryGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div aria-busy="true" className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="rounded-card border border-line bg-surface p-4">
+        <div key={index} className="card p-4">
           <div className="skeleton aspect-[16/9] w-full" />
           <div className="skeleton mt-4 h-4 w-24" />
           <div className="skeleton mt-2 h-6 w-full" />

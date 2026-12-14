@@ -115,7 +115,7 @@ export async function Territorio({ ordem, q }: Props) {
         ) : null}
       </Panel>
 
-      <section className="mt-6 rounded-card border border-line bg-surface">
+      <section className="mt-6 card">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <caption className="sr-only">

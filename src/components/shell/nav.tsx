@@ -9,6 +9,7 @@ import {
   Megaphone,
   MessageSquareText,
   Newspaper,
+  Sun,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -21,8 +22,9 @@ import { SECTIONS } from "@/lib/market/sections";
 
 type Item = { href: string; label: string; icon: LucideIcon; children?: { href: string; label: string }[] };
 
-/** As sete funções da leitura da escola, na ordem do protótipo. */
+/** A tela do dia e as sete funções da leitura da escola, na ordem do protótipo. */
 const FUNCTIONS: Item[] = [
+  { href: "/hoje", label: "Hoje", icon: Sun },
   { href: "/assistente", label: "Assistente", icon: MessageSquareText },
   { href: "/lugar", label: "Lugar", icon: MapPin },
   { href: "/acoes", label: "Ações", icon: ListChecks },

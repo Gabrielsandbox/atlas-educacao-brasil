@@ -128,7 +128,7 @@ async function MarketRail() {
   const items = buildSnapshot(await getObservations(SNAPSHOT_INDICATORS));
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="mercado-em-numeros" className="rounded-card border border-line bg-surface">
+    <section aria-labelledby="mercado-em-numeros" className="card">
       <h2 id="mercado-em-numeros" className="px-5 pt-5 font-semibold text-ink">
         Mercado em números
       </h2>
@@ -142,7 +142,7 @@ async function MarketRail() {
 function FeedSkeleton() {
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-6 rounded-card border border-line bg-surface p-6 md:grid-cols-2">
+      <div className="grid gap-6 card p-6 md:grid-cols-2">
         <div className="skeleton aspect-[16/10] w-full" />
         <div>
           <div className="skeleton h-4 w-24" />

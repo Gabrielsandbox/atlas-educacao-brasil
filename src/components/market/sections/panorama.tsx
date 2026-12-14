@@ -97,7 +97,7 @@ export async function Panorama() {
           <TrendChart data={superiorSeries} series={MODALITY} />
         </ChartCard>
 
-        <section aria-labelledby="recortes" className="rounded-card border border-line bg-surface">
+        <section aria-labelledby="recortes" className="card">
           <h2 id="recortes" className="px-5 pt-5 font-semibold text-ink">
             Recortes
           </h2>

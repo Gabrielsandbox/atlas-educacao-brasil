@@ -25,7 +25,7 @@ export function Briefing({ school, stories }: { school: School; stories: Story[]
   const local = stories.filter((story) => mentionsPlace(story, profile.city, profile.state)).slice(0, 3);
 
   return (
-    <section aria-labelledby="briefing" className="rounded-card border border-line bg-surface p-5 md:p-6">
+    <section aria-labelledby="briefing" className="card p-5 md:p-6">
       <p className="text-sm font-semibold text-brand-strong">Para a sua escola</p>
       <h2 id="briefing" className="mt-1 max-w-2xl font-serif text-2xl leading-snug font-medium text-ink text-balance">
         {municipio ? `${municipio.nome} tem ${int(municipio.mat)} matrículas na educação básica.` : "O briefing usa a cidade da ficha."}

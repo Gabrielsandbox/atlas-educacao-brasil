@@ -48,7 +48,12 @@
   --radius-control: 8px;
   --radius-card: 12px;
 
-  --shadow-pop: 0 8px 24px -8px rgb(16 32 28 / 0.18), 0 2px 6px -2px rgb(16 32 28 / 0.08);
+  /* Elevação em três degraus: cartão em repouso, cartão sob o cursor, camada flutuante. */
+  --shadow-card: 0 1px 2px rgb(16 32 28 / 0.04), 0 1px 1px rgb(16 32 28 / 0.03);
+  --shadow-lift: 0 6px 16px -6px rgb(16 32 28 / 0.14), 0 2px 4px -2px rgb(16 32 28 / 0.06);
+  --shadow-pop: 0 24px 48px -16px rgb(16 32 28 / 0.28), 0 8px 16px -8px rgb(16 32 28 / 0.12);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -71,9 +76,73 @@
     border-radius: 4px;
   }
 
+  /* A serifa de título fica mais firme com o espaçamento um pouco fechado. */
+  .font-serif {
+    letter-spacing: -0.012em;
+    font-optical-sizing: auto;
+  }
+
   ::selection {
     background: var(--color-giz);
     color: var(--color-ink);
+  }
+}
+
+/* Cartão padrão: borda fina e uma sombra quase invisível, para descolar do fundo. */
+@utility card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* Cartão que é um link ou botão inteiro: sobe um degrau sob o cursor. */
+@utility card-link {
+  transition:
+    box-shadow 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+  &:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+  }
+}
+
+/* Entrada de camadas flutuantes (paleta, menus): resposta a uma ação da pessoa. */
+@utility pop-in {
+  animation: pop-in 140ms var(--ease-out);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* A única sequência de entrada do site: o topo da landing. */
+@utility rise {
+  animation: rise 600ms var(--ease-out) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
   }
 }
 

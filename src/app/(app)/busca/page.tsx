@@ -50,7 +50,7 @@ async function Results({ searchParams }: Props) {
                 <li key={indicator.slug}>
                   <Link
                     href={section ? `/mercado/${section}` : "/mercado"}
-                    className="block h-full rounded-card border border-line bg-surface p-4 hover:border-line-strong"
+                    className="card card-link block h-full p-4"
                   >
                     <span className="block font-medium text-ink">{indicator.name}</span>
                     {indicator.description ? <span className="mt-1 block text-sm text-ink-2">{indicator.description}</span> : null}

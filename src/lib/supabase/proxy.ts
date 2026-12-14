@@ -4,11 +4,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/env";
 
 /** Rotas abertas a quem não entrou. Todo o resto exige sessão. A landing ("/") também é aberta. */
-const PUBLIC_PATHS = ["/entrar", "/criar-conta", "/recuperar-senha", "/auth"];
+const PUBLIC_PATHS = [
+  "/entrar",
+  "/criar-conta",
+  "/recuperar-senha",
+  "/auth",
+  // Ícone e imagem de compartilhamento: quem pede é o navegador e os robôs das redes, sem sessão.
+  "/apple-icon",
+  "/opengraph-image",
+];
 /** Rotas que não fazem sentido para quem já entrou. */
 const SIGNED_OUT_ONLY = ["/entrar", "/criar-conta", "/recuperar-senha"];
-/** Para onde vai quem já entrou. Sem ficha, o assistente leva ao formulário da instituição. */
-const HOME = "/assistente";
+/** Para onde vai quem já entrou. Sem ficha, ela leva ao formulário da instituição. */
+const HOME = "/hoje";
 
 function matches(pathname: string, paths: string[]): boolean {
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

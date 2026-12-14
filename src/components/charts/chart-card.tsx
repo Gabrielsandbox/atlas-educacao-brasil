@@ -24,7 +24,7 @@ export function ChartCard({ title, description, legend, table, footnote, classNa
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className={cn("rounded-card border border-line bg-surface", className)}>
+    <section aria-labelledby={headingId} className={cn("card", className)}>
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 pt-5">
         <div className="min-w-0">
           <h2 id={headingId} className="font-semibold text-ink">

@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /** Menu do celular: a mesma barra lateral, numa gaveta. Fecha ao navegar e com Esc. */
 export function MobileDrawer({ children }: { children: React.ReactNode }) {
@@ -45,29 +46,38 @@ export function MobileDrawer({ children }: { children: React.ReactNode }) {
         <span className="sr-only">Abrir o menu</span>
       </button>
 
-      {open ? (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <button type="button" aria-label="Fechar o menu" className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
-          <div
-            ref={panel}
-            id="menu-principal"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            className="relative flex h-full w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto bg-board px-4 py-5"
-          >
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="absolute top-4 right-3 flex size-10 items-center justify-center rounded-control text-chalk-2 hover:bg-board-2 hover:text-chalk"
-            >
-              <X aria-hidden className="size-5" />
-              <span className="sr-only">Fechar o menu</span>
-            </button>
-            {children}
-          </div>
-        </div>
-      ) : null}
+      {/* Fora do cabeçalho: o desfoque dele prenderia a gaveta dentro da faixa. */}
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-40 lg:hidden">
+              <button
+                type="button"
+                aria-label="Fechar o menu"
+                className="absolute inset-0 bg-ink/50"
+                onClick={() => setOpen(false)}
+              />
+              <div
+                ref={panel}
+                id="menu-principal"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu"
+                className="relative flex h-full w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto bg-board px-4 py-5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="absolute top-4 right-3 flex size-10 items-center justify-center rounded-control text-chalk-2 hover:bg-board-2 hover:text-chalk"
+                >
+                  <X aria-hidden className="size-5" />
+                  <span className="sr-only">Fechar o menu</span>
+                </button>
+                {children}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }
