@@ -54,9 +54,21 @@ The product logic came from the Grok-built prototype (it was the TanStack app on
 - `account.ts` (profile shape, option lists, plans), `lugar.ts`, `acoes.ts`, `marketing.ts`, `ferramentas.ts`, `memory.ts`, `fontes.ts`, `agent.prompt.ts` are pure. `territorio.ts` and `lugar.ts` import `src/data/territorio.json` (1.1 MB, 5,570 municipalities) and are marked `server-only`; never import them from a client component. Vitest aliases `server-only` to a stub.
 - `getSchool()` in `src/lib/data/school.ts` builds the whole reading (place, actions, marketing plan, tools) once per request from the profile and the agent memory. The four views in `src/components/escola/views.tsx` only render it. `requireSchool()` redirects to `/instituicao` when there is no profile.
 - `atlas-data.ts` is a static copy of the national figures used by the rules and by the analyst's dossier. The database is loaded from `data/curated/atlas.json`. `tests/escola.test.ts` fails if the two diverge, so a number change must be made in both.
-- The assistant (`src/lib/actions/agent.ts`) makes two xAI calls per question: `learn` updates the memory, then the answer is generated with the profile, the reading, the dossier and the latest stories in the system prompt. The reply must end with `Fontes:` and `Seguir:` lines, parsed by `splitReply`. Without `XAI_API_KEY` it returns a clear "not configured" error. Threads are rows in `chat_threads` with a jsonb `messages` array.
+- The assistant is described in its own section below. The reply must end with `Fontes:` and `Seguir:` lines, parsed by `splitReply`. Threads are rows in `chat_threads` with a jsonb `messages` array (text only: thinking and tool blocks are never stored or replayed).
 - User-owned tables (`institution_profiles`, `plan_intents`, `agent_memory`, `chat_threads`, `saved_stories`) are owner-only by RLS, keyed by `auth.uid()`.
 - Plans only record an intent (`plan_intents`, status `aguardando_provedor`). There is no payment provider.
+
+### Assistant (`src/lib/assistente/`, `/api/assistente`)
+
+The assistant calls Claude through the official `@anthropic-ai/sdk` (Messages API, beta namespace for server-side refusal fallbacks). Read the `claude-api` skill before changing request shapes: this API changes often.
+
+- `askAtlas()` in `ask.ts` does everything that needs the request (session, thread, budget check, context) and returns a `run(emit, signal)` that streams. The route sends NDJSON events (`status`, `delta`, `reset`, `done`, `error`); `chat-screen.tsx` reads them. `run` executes after the response has started, so it must only use the Supabase client it was given, never `cookies()` or the `src/lib/data/*` getters.
+- One question is a manual tool loop of at most `MAX_STEPS` model calls. Tools are in `tools.ts`: `consultar_dados_escola` (the `school_data_query` SQL function, SECURITY INVOKER, whitelisted dimensions), `consultar_municipio`, `consultar_indicador`, `buscar_noticias` and `guardar_memoria` (which replaced the old second "learn" call). Tool order is fixed and the list is the same for every user, because tools open the cached prefix.
+- The system prompt is three blocks, most stable first: owner prompt + dossier (cached, shared by all accounts), the school reading (cached), then memory, data summary, news and today's date (not cached). Do not put anything volatile in the first two.
+- Model and effort come from `ANTHROPIC_MODEL` (default `claude-opus-5-5`) and `ANTHROPIC_EFFORT` (default `medium`). Thinking is adaptive; do not send `budget_tokens`, `temperature` or a forced `tool_choice`: current models reject them.
+- Spend control lives in the database (`ai_limits`, `ai_usage`, functions `ai_usage_begin/finish/summary`). `begin` checks the limits and reserves a cost before any model call; `finish` replaces it with the real cost from `pricing.ts`. Both require `AI_USAGE_SECRET`, whose SHA-256 is in `ai_limits.server_secret_hash`: the app only has the publishable key, so without the secret any signed-in user could write usage rows. Never print or log that secret, and never grant API roles direct access to those two tables.
+- Voice input is browser speech recognition (`use-dictation.ts`); Claude's API takes no audio.
+- In `chat-screen.tsx` the stop and send buttons have distinct `key`s on purpose: without them React reuses the element and clicking stop resubmits the form.
 
 ### Integrations (`src/lib/integracoes/`, `/api/v1/[dataset]`)
 
@@ -64,7 +76,7 @@ Institutions push their own data through a REST ingestion API; the assistant the
 
 - `POST /api/v1/{turmas|matriculas|interessados|cobrancas}` with `Authorization: Bearer <key>`. The route validates with the zod contract in `schema.ts` (field names are Portuguese on purpose: they are the public API), then calls the `ingest_records` SQL function with the publishable key. That function is `SECURITY DEFINER` and callable by `anon` by design: the API key (stored only as a SHA-256 hash in `integration_keys`) is the authentication, and it always writes to the key owner's account. `/api/v1` is a public path in the proxy.
 - Privacy rule: the canonical tables (`school_classes`, `school_enrollments`, `school_leads`, `school_invoices`) have no name, document or contact columns, and zod strips unknown fields. Do not add identifying columns or a raw payload column without the owner asking.
-- `school_data_summary()` (SECURITY INVOKER, so RLS scopes it to the caller) returns every aggregate the app and the assistant use. `/dados` renders it; `dataBrief()` in `summary.ts` turns it into text for the system prompt, with `DATA_RULES`. The model only receives aggregates by class, source and month.
+- `school_data_summary()` (SECURITY INVOKER, so RLS scopes it to the caller) returns every aggregate the app and the assistant use. `/dados` renders it; `dataBrief()` in `summary.ts` turns it into text for the system prompt, with `DATA_RULES`. The model receives aggregates, in the summary or through the `school_data_query` function; individual rows are never sent.
 - The owner also asked for OAuth connectors to specific systems. None exist yet (`integrations.kind` already allows `oauth`): each needs app credentials at the provider, which the owner has not supplied.
 - There is no rate limiting on the ingestion route yet.
 

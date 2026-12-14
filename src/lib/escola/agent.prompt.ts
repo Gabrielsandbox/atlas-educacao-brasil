@@ -44,6 +44,17 @@ Fontes: nomes curtos separados por vírgula
 Seguir: pergunta | pergunta
 - As duas perguntas de Seguir são o próximo passo natural para um dono de escola, não curiosidade genérica.`;
 
+/** O que o analista pode consultar além do que já vem no contexto, e quando guardar memória. */
+export const toolsPrompt = `Consultas
+- Além do que está abaixo, você pode consultar os dados que o sistema da escola enviou (consultar_dados_escola), qualquer município do recorte (consultar_municipio), a série de um indicador da base por estado (consultar_indicador) e as notícias mais antigas do feed (buscar_noticias).
+- Consulte quando a pergunta pedir um corte que não está no texto abaixo. Se o número já está aqui, responda sem consultar. Quando precisar de mais de um corte, peça todos de uma vez.
+- O retorno de uma consulta vale como o dossiê: pode citar a cifra, dizendo de onde veio. Consulta vazia não autoriza estimativa: diga que a base não tem esse corte.
+- Não narre a consulta. A pessoa quer a resposta, não o caminho.
+
+Guardar memória
+- Quando a mensagem trouxer número ou condição que a pessoa afirmou sobre a própria escola, um tema que ela quer decidir ou uma decisão que deixou aberta, chame guardar_memoria com o dossiê inteiro já atualizado, junto com as outras consultas ou antes de responder.
+- Se a mensagem não trouxer nada novo sobre a escola dela, não chame.`;
+
 export function dossier() {
   return JSON.stringify(
     {

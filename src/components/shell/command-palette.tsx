@@ -286,10 +286,10 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex h-10 w-full max-w-md items-center gap-2.5 rounded-control border border-line bg-paper px-3 text-left text-sm text-ink-3 transition-colors hover:border-line-strong hover:text-ink-2"
+        className="flex h-10 w-full max-w-md min-w-0 items-center gap-2.5 rounded-control border border-line bg-paper px-3 text-left text-sm text-ink-3 transition-colors hover:border-line-strong hover:text-ink-2"
       >
         <Search aria-hidden className="size-4 shrink-0" />
-        <span className="flex-1 truncate">Buscar, navegar ou perguntar</span>
+        <span className="min-w-0 flex-1 truncate">Buscar, navegar ou perguntar</span>
         <kbd
           aria-hidden
           className="hidden h-5 items-center rounded border border-line-strong bg-surface px-1.5 font-sans text-xs text-ink-3 sm:flex"

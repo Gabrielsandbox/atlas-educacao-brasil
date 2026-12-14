@@ -122,7 +122,7 @@ async function SchoolSpine() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-board px-4 py-6 lg:flex">
+      <aside className="scroll-board sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-board px-4 py-6 *:shrink-0 lg:flex">
         <SidebarContent />
       </aside>
 
@@ -134,7 +134,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </MobileDrawer>
           </Suspense>
           <CommandPalette />
-          <div className="ml-auto">
+          <div className="ml-auto shrink-0">
             <Suspense
               fallback={<div className="skeleton size-10 rounded-full" />}
             >

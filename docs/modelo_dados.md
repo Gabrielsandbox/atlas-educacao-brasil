@@ -44,6 +44,13 @@ O recorte municipal (5.570 municípios, Censo Escolar 2024 e Censo Demográfico 
 
 Os dados entram pela função `ingest_records`, chamada pela rota `/api/v1`. A função `school_data_summary` devolve os agregados que a tela Dados da escola e o assistente usam.
 
+## Uso do assistente
+
+- **ai_usage**: uma linha por pergunta, com modelo, chamadas, tokens de entrada, de saída e de cache, e o custo em dólar. Enquanto a pergunta está aberta, o custo é uma reserva.
+- **ai_limits**: linha única com os tetos (gasto mensal por conta, gasto mensal de todas as contas, perguntas por dia) e o hash do segredo do servidor.
+
+Nenhum papel da API lê ou grava essas duas tabelas. O app usa as funções `ai_usage_begin`, `ai_usage_finish` (exigem o segredo do servidor) e `ai_usage_summary` (devolve à própria conta o percentual usado e as contagens, sem valor em dólar). A função `school_data_query` devolve ao assistente contagens e somas dos dados integrados no corte pedido.
+
 ## Acesso
 
 Todas as tabelas têm RLS. O papel `anon` não lê nada. Usuários autenticados leem os dados de referência e o feed e só leem e alteram as próprias linhas nas tabelas de usuário. O pipeline escreve os dados de referência com a conexão direta do Postgres; a Edge Function escreve o feed como `service_role`.

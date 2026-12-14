@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ChatScreen } from "@/components/escola/chat-screen";
+import { getUsageSummary } from "@/lib/data/assistant";
 import { getThread, requireSchool } from "@/lib/data/school";
 
 export const metadata: Metadata = { title: "Assistente" };
-
-// A resposta faz duas chamadas ao modelo (memória e resposta), de até 14 s e 28 s.
-export const maxDuration = 60;
 
 type Props = PageProps<"/assistente">;
 
 async function Chat({ searchParams }: Props) {
   const school = await requireSchool();
   const { t, q } = await searchParams;
-  const thread = typeof t === "string" ? await getThread(t) : null;
+  const [thread, usage] = await Promise.all([typeof t === "string" ? getThread(t) : null, getUsageSummary()]);
 
   // As perguntas de partida saem da leitura desta escola, não de uma lista fixa.
   const starters = [
@@ -32,6 +30,7 @@ async function Chat({ searchParams }: Props) {
       initialMessages={thread?.messages ?? []}
       starters={starters}
       question={!thread && typeof q === "string" ? q.slice(0, 500) : undefined}
+      usage={usage}
     />
   );
 }

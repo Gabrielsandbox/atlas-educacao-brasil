@@ -19,6 +19,19 @@ export function splitReply(text: string): Omit<ChatMessage, "role"> {
   return { content, sources, follow };
 }
 
+/**
+ * O que mostrar enquanto a resposta ainda está chegando: o texto sem as linhas
+ * de Fontes e Seguir, que só viram listas quando a resposta termina.
+ */
+export function visibleText(text: string): string {
+  const cut = text.search(/^(Fontes|Seguir):/m);
+  const lines = (cut >= 0 ? text.slice(0, cut) : text).split("\n");
+  const last = lines[lines.length - 1];
+  // Um "Fon" ou "Seg" solto no fim é o começo de uma dessas linhas.
+  if (last && ("Fontes:".startsWith(last) || "Seguir:".startsWith(last))) lines.pop();
+  return lines.join("\n").trimEnd();
+}
+
 /** Garante o formato de uma mensagem lida do banco, onde `messages` é jsonb. */
 export function toMessages(value: unknown): ChatMessage[] {
   if (!Array.isArray(value)) return [];

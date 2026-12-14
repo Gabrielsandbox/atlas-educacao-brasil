@@ -6,7 +6,7 @@ O produto se chamava Atlas Educação. O repositório, o projeto na Vercel e alg
 
 Sete funções, todas saindo da mesma ficha:
 
-- **Assistente**: analista com memória do que você conta sobre a escola (modelo da xAI).
+- **Assistente**: analista com memória do que você conta sobre a escola. Usa o Claude pela API da Anthropic, consulta os dados da escola, o censo e o feed no meio da resposta, e aceita pergunta ditada por voz.
 - **Lugar**: pessoas na idade e matrículas, na cidade e no estado.
 - **Ações**: o que fazer neste ano, em ordem, com o número que sustenta cada passo.
 - **Marketing**: para quem anunciar, o que dizer, onde e com quanta verba.
@@ -53,6 +53,18 @@ Outros comandos: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build
 
 Para e-mails de confirmação e de recuperação de senha em produção, configure um SMTP próprio: o serviço de e-mail padrão do Supabase aceita poucos envios por hora.
 
+## Assistente: Claude, consultas e controle de gasto
+
+O assistente chama o Claude pela API da Anthropic (`src/lib/assistente/`). A resposta chega aos poucos pela rota `/api/assistente`.
+
+- **Modelo**: `claude-opus-5-5` por padrão. `ANTHROPIC_MODEL` troca o modelo (por exemplo `claude-sonnet-5-5` ou `claude-haiku-5-5`, mais baratos) e `ANTHROPIC_EFFORT` troca o esforço (`low`, `medium`, `high`).
+- **Consultas**: no meio da resposta o analista pode consultar os dados integrados em qualquer corte, outro município, a série de um indicador por estado e as notícias antigas do feed. Ele também guarda no dossiê o que a pessoa conta sobre a escola.
+- **Voz**: o microfone do campo de pergunta usa o reconhecimento de fala do navegador (Chrome, Edge e Safari). A API do Claude não recebe áudio; o que vai para o modelo é o texto.
+- **Gasto**: cada pergunta é registrada em `ai_usage` com os tokens e o custo. A tabela `ai_limits` guarda três tetos: gasto mensal por conta, gasto mensal de todas as contas e perguntas por dia. Passou do teto, o assistente para de responder e explica quando volta. A conta vê o próprio uso em **Conta**.
+- **Segredo do servidor**: `AI_USAGE_SECRET` prova ao banco que a gravação de uso veio do servidor. O banco guarda só o hash. O passo a passo, a mudança dos tetos e a consulta de gasto por conta estão em `supabase/setup/assistant_secret.sql`.
+
+A fatura que vale é a do console da Anthropic. O custo gravado aqui é calculado pela tabela de preços em `src/lib/assistente/pricing.ts`, que precisa acompanhar a tabela pública.
+
 ## Integrações: os sistemas da instituição como fonte de dados
 
 O usuário cria uma integração em **Integrações**, recebe uma chave e o sistema dele passa a enviar os dados:
@@ -89,4 +101,4 @@ A extração da Base dos Dados exige `gcloud auth application-default login` e `
 
 ## Publicação
 
-O app é um projeto Next.js padrão: importe o repositório na Vercel e defina as variáveis de `.env.example`. O assistente só responde com `XAI_API_KEY` definida no servidor.
+O app é um projeto Next.js padrão: importe o repositório na Vercel e defina as variáveis de `.env.example`. O assistente só responde com `ANTHROPIC_API_KEY` e `AI_USAGE_SECRET` definidas no servidor (veja a seção Assistente).

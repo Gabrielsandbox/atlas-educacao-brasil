@@ -8,7 +8,7 @@ export function Ask({ q, children, className }: { q: string; children: React.Rea
   return (
     <Link
       href={`/assistente?q=${encodeURIComponent(q.slice(0, 500))}`}
-      className={cn("inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong underline-offset-4 hover:underline", className)}
+      className={cn("-my-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-brand-strong underline-offset-4 hover:underline", className)}
     >
       <MessageSquareText aria-hidden className="size-4" />
       {children}

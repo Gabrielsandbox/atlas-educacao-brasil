@@ -109,15 +109,15 @@ async function Data() {
         </section>
       ) : null}
 
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid items-start gap-6 *:min-w-0 xl:grid-cols-2">
         {data.funil_por_origem.length ? (
-          <section aria-labelledby="dados-funil" className="card">
+          <section aria-labelledby="dados-funil" className="card min-w-0">
             <h2 id="dados-funil" className="px-5 pt-5 font-semibold text-ink">
               De onde vêm os interessados
             </h2>
             <p className="px-5 text-sm text-ink-2">Últimos 12 meses.</p>
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[420px] text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-ink-2">
                     <th scope="col" className="py-3 pl-5 font-medium">Origem</th>
@@ -145,13 +145,13 @@ async function Data() {
         ) : null}
 
         {data.financeiro_por_mes.length ? (
-          <section aria-labelledby="dados-financeiro" className="card">
+          <section aria-labelledby="dados-financeiro" className="card min-w-0">
             <h2 id="dados-financeiro" className="px-5 pt-5 font-semibold text-ink">
               Mensalidades por competência
             </h2>
             <p className="px-5 text-sm text-ink-2">Faturado já com o desconto.</p>
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[420px] text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-ink-2">
                     <th scope="col" className="py-3 pl-5 font-medium">Mês</th>

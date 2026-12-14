@@ -40,7 +40,7 @@ export function ChartCard({ title, description, legend, table, footnote, classNa
               aria-pressed={view === option}
               onClick={() => setView(option)}
               className={cn(
-                "h-7 rounded-md px-3 font-medium transition-colors",
+                "h-8 rounded-md px-3 font-medium transition-colors pointer-coarse:h-9",
                 view === option ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
               )}
             >

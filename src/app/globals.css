@@ -162,6 +162,12 @@
   }
 }
 
+/* Rolagem do quadro-verde: barra fina, na cor da linha do quadro. */
+@utility scroll-board {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-board-line) transparent;
+}
+
 @keyframes skeleton-pulse {
   50% {
     opacity: 0.55;
