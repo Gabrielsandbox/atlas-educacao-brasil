@@ -1,5 +1,5 @@
-/** Primeira tela de quem entrou. */
-export const HOME_PATH = "/descubra";
+/** Primeira tela de quem entrou: o campo de pergunta ao analista. */
+export const HOME_PATH = "/assistente";
 
 /**
  * Caminho interno seguro para redirecionar depois do login. Qualquer coisa que

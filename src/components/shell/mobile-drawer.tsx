@@ -5,6 +5,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { TOP_ICON } from "@/components/shell/top-actions";
+import { cn } from "@/lib/cn";
+
 /** Menu do celular: a mesma barra lateral, numa gaveta. Fecha ao navegar e com Esc. */
 export function MobileDrawer({ children }: { children: React.ReactNode }) {
   const location = `${usePathname()}?${useSearchParams()}`;
@@ -40,40 +43,35 @@ export function MobileDrawer({ children }: { children: React.ReactNode }) {
         aria-expanded={open}
         aria-controls="menu-principal"
         onClick={() => setOpen(true)}
-        className="flex size-10 shrink-0 items-center justify-center rounded-control text-ink hover:bg-sunken lg:hidden"
+        className={cn(TOP_ICON, "lg:hidden")}
       >
-        <Menu aria-hidden className="size-5" />
+        <Menu aria-hidden strokeWidth={1.5} className="size-4" />
         <span className="sr-only">Abrir o menu</span>
       </button>
 
-      {/* Fora do cabeçalho: o desfoque dele prenderia a gaveta dentro da faixa. */}
+      {/* Num portal: a gaveta cobre a tela inteira, fora da barra que tem o botão. */}
       {open
         ? createPortal(
             <div className="fixed inset-0 z-40 lg:hidden">
-              <button
-                type="button"
-                aria-label="Fechar o menu"
-                className="absolute inset-0 bg-ink/50"
-                onClick={() => setOpen(false)}
-              />
+              <button type="button" aria-label="Fechar o menu" className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
               <div
                 ref={panel}
                 id="menu-principal"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu"
-                className="relative flex h-full w-72 max-w-[85vw] flex-col gap-6 overflow-y-auto bg-board px-4 py-5"
+                className="relative flex h-full w-[280px] max-w-[85vw] flex-col overflow-y-auto border-r border-line bg-paper"
               >
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="absolute top-4 right-3 flex size-10 items-center justify-center rounded-control text-chalk-2 hover:bg-board-2 hover:text-chalk"
-                >
-                  <X aria-hidden className="size-5" />
-                  <span className="sr-only">Fechar o menu</span>
-                </button>
                 {children}
               </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="absolute top-3 left-[calc(min(280px,85vw)+0.5rem)] flex size-9 items-center justify-center rounded-md bg-surface text-ink-2 hover:text-ink"
+              >
+                <X aria-hidden strokeWidth={1.5} className="size-4" />
+                <span className="sr-only">Fechar o menu</span>
+              </button>
             </div>,
             document.body,
           )
@@ -84,8 +82,8 @@ export function MobileDrawer({ children }: { children: React.ReactNode }) {
 
 export function MobileDrawerFallback() {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center text-ink lg:hidden">
-      <Menu aria-hidden className="size-5" />
+    <span className={cn(TOP_ICON, "lg:hidden")}>
+      <Menu aria-hidden strokeWidth={1.5} className="size-4" />
     </span>
   );
 }

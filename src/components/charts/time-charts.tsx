@@ -18,8 +18,12 @@ import { formatNumber } from "@/lib/format";
 export type ChartSeries = { key: string; label: string; color: string };
 export type ChartPoint = { year: number } & Record<string, number | undefined>;
 
-const AXIS = { fontSize: 12, fill: "#6f7f79" };
-const GRID = "#e6ebe9";
+// Cores do tema escuro (globals.css): texto terciário, linha e a superfície do cartão.
+const AXIS = { fontSize: 12, fill: "#85888e" };
+const GRID = "#2a2c30";
+const AXIS_LINE = "#45474b";
+const SURFACE = "#1f2125";
+const INK = "#dbdee3";
 
 function millions(value: number, digits = 1): string {
   return formatNumber(value / 1_000_000, digits);
@@ -79,7 +83,7 @@ export function TrendChart({ data, series }: { data: ChartPoint[]; series: Chart
             ticks={years}
             tick={AXIS}
             tickLine={false}
-            axisLine={{ stroke: "#c3cdc9" }}
+            axisLine={{ stroke: AXIS_LINE }}
             padding={{ left: 12, right: 12 }}
           />
           <YAxis
@@ -91,7 +95,7 @@ export function TrendChart({ data, series }: { data: ChartPoint[]; series: Chart
             tickFormatter={(value: number) => millions(value, 0)}
           />
           <Tooltip
-            cursor={{ stroke: "#6f7f79", strokeDasharray: "3 3" }}
+            cursor={{ stroke: "#85888e", strokeDasharray: "3 3" }}
             content={<ChartTooltip series={series} />}
             isAnimationActive={false}
           />
@@ -103,8 +107,8 @@ export function TrendChart({ data, series }: { data: ChartPoint[]; series: Chart
               type="linear"
               stroke={item.color}
               strokeWidth={2}
-              dot={{ r: 4, fill: item.color, stroke: "#fff", strokeWidth: 2 }}
-              activeDot={{ r: 6, stroke: "#fff", strokeWidth: 2 }}
+              dot={{ r: 4, fill: item.color, stroke: SURFACE, strokeWidth: 2 }}
+              activeDot={{ r: 6, stroke: SURFACE, strokeWidth: 2 }}
               connectNulls
               isAnimationActive={false}
             />
@@ -126,7 +130,7 @@ export function StackedBars({ data, series }: { data: ChartPoint[]; series: Char
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={withTotal} margin={{ top: 24, right: 8, bottom: 0, left: 0 }} barCategoryGap="28%">
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={{ stroke: "#c3cdc9" }} />
+          <XAxis dataKey="year" tick={AXIS} tickLine={false} axisLine={{ stroke: AXIS_LINE }} />
           <YAxis
             tick={AXIS}
             tickLine={false}
@@ -135,7 +139,7 @@ export function StackedBars({ data, series }: { data: ChartPoint[]; series: Char
             tickFormatter={(value: number) => millions(value, 0)}
           />
           <Tooltip
-            cursor={{ fill: "#f4f6f5" }}
+            cursor={{ fill: "#282a2f" }}
             content={<ChartTooltip series={series} showTotal />}
             isAnimationActive={false}
           />
@@ -148,7 +152,7 @@ export function StackedBars({ data, series }: { data: ChartPoint[]; series: Char
                 name={item.label}
                 stackId="total"
                 fill={item.color}
-                stroke="#fff"
+                stroke={SURFACE}
                 strokeWidth={2}
                 radius={top ? [4, 4, 0, 0] : 0}
                 maxBarSize={72}
@@ -159,7 +163,7 @@ export function StackedBars({ data, series }: { data: ChartPoint[]; series: Char
                     dataKey="__total"
                     position="top"
                     offset={8}
-                    fill="#10201c"
+                    fill={INK}
                     fontSize={12}
                     fontWeight={600}
                     formatter={(value: unknown) => (typeof value === "number" ? millions(value) : "")}

@@ -46,7 +46,7 @@ export function PlanPicker({ signedIn, intent: initialIntent }: { signedIn: bool
   return (
     <div>
       <div className="flex justify-center">
-        <div role="group" aria-label="Cobrança" className="flex rounded-full bg-sunken p-1 text-sm">
+        <div role="group" aria-label="Cobrança" className="flex rounded-full bg-well p-1 text-sm">
           {[
             { label: "Mensal", on: !annual, set: () => setAnnual(false) },
             { label: "Anual", on: annual, set: () => setAnnual(true) },
@@ -58,7 +58,7 @@ export function PlanPicker({ signedIn, intent: initialIntent }: { signedIn: bool
               onClick={option.set}
               className={cn(
                 "h-9 rounded-full px-5 font-medium transition-colors",
-                option.on ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
+                option.on ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
               )}
             >
               {option.label}
@@ -95,7 +95,7 @@ export function PlanPicker({ signedIn, intent: initialIntent }: { signedIn: bool
               <ul className="mt-6 flex flex-1 flex-col gap-2.5 text-sm text-ink-2">
                 {plan.items.map((item) => (
                   <li key={item} className="flex gap-2">
-                    <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
+                    <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-strong" />
                     {item}
                   </li>
                 ))}

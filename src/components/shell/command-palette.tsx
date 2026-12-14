@@ -172,6 +172,37 @@ function buildCommands(
   return commands;
 }
 
+const OPEN_EVENT = "paleta:abrir";
+
+/**
+ * Botão que abre a paleta. Pode aparecer em mais de um lugar (menu lateral e
+ * gaveta do celular): a paleta em si é montada uma vez só, no layout.
+ */
+export function PaletteTrigger({ className }: { className?: string }) {
+  // O rótulo do atalho depende do sistema, que só o navegador conhece.
+  const mac = useSyncExternalStore(
+    () => () => {},
+    () => /Mac|iPhone|iPad/.test(navigator.userAgent),
+    () => false,
+  );
+  const label = "Buscar, navegar ou perguntar";
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+      aria-haspopup="dialog"
+      aria-label={label}
+      title={`${label} (${mac ? "⌘K" : "Ctrl K"})`}
+      className={cn(
+        "group relative flex size-8 shrink-0 items-center justify-center rounded-md text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk lg:rail:size-9",
+        className,
+      )}
+    >
+      <Search aria-hidden strokeWidth={1.5} className="size-4" />
+    </button>
+  );
+}
+
 /** Paleta de comandos: Ctrl K, ⌘K ou "/" de qualquer tela. Navega, busca e pergunta ao assistente. */
 export function CommandPalette() {
   const router = useRouter();
@@ -179,13 +210,8 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PaletteResults | null>(null);
   const [active, setActive] = useState(0);
-  // O rótulo do atalho depende do sistema, que só o navegador conhece.
-  const mac = useSyncExternalStore(
-    () => () => {},
-    () => /Mac|iPhone|iPad/.test(navigator.userAgent),
-    () => false,
-  );
-  const trigger = useRef<HTMLButtonElement>(null);
+  // Quem estava com o foco quando a paleta abriu: é para lá que ele volta.
+  const opener = useRef<HTMLElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
@@ -200,7 +226,7 @@ export function CommandPalette() {
     setQuery("");
     setResults(null);
     setActive(0);
-    trigger.current?.focus();
+    opener.current?.focus();
   }
 
   function run(command: Command) {
@@ -226,11 +252,19 @@ export function CommandPalette() {
           !event.altKey);
       if (shortcut) {
         event.preventDefault();
-        setOpen(true);
+        show();
       }
     }
+    function show() {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setOpen(true);
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_EVENT, show);
+    };
   }, []);
 
   // Busca com um pequeno atraso, e ignora a resposta de um termo que já mudou.
@@ -285,24 +319,7 @@ export function CommandPalette() {
 
   return (
     <>
-      <button
-        ref={trigger}
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        className="flex h-10 w-full max-w-md min-w-0 items-center gap-2.5 rounded-control border border-line bg-paper px-3 text-left text-sm text-ink-3 transition-colors hover:border-line-strong hover:text-ink-2"
-      >
-        <Search aria-hidden className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">Buscar, navegar ou perguntar</span>
-        <kbd
-          aria-hidden
-          className="hidden h-5 items-center rounded border border-line-strong bg-surface px-1.5 font-sans text-xs text-ink-3 sm:flex"
-        >
-          {mac ? "⌘K" : "Ctrl K"}
-        </kbd>
-      </button>
-
-      {/* Fora do cabeçalho: o desfoque dele prenderia a camada fixa dentro da faixa. */}
+      {/* Num portal: a camada fixa não pode ficar presa dentro de quem a montou. */}
       {open
         ? createPortal(
             <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]">
@@ -310,14 +327,14 @@ export function CommandPalette() {
                 type="button"
                 tabIndex={-1}
                 aria-label="Fechar a busca"
-                className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
+                className="absolute inset-0 bg-black/60"
                 onClick={close}
               />
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-label="Buscar, navegar ou perguntar"
-                className="pop-in relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-pop"
+                className="pop-in relative w-full max-w-xl overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-pop"
                 onKeyDown={onKeyDown}
               >
                 <div className="flex items-center gap-3 border-b border-line px-4">
@@ -376,7 +393,7 @@ export function CommandPalette() {
                           onClick={() => run(command)}
                           className={cn(
                             "flex h-11 cursor-pointer items-center gap-3 rounded-control px-3 text-[15px]",
-                            selected ? "bg-brand-soft text-ink" : "text-ink-2",
+                            selected ? "bg-sunken text-ink" : "text-ink-2",
                           )}
                         >
                           <Icon
@@ -414,7 +431,7 @@ export function CommandPalette() {
 
                 <p
                   aria-hidden
-                  className="flex items-center gap-4 border-t border-line bg-paper px-4 py-2.5 text-xs text-ink-3"
+                  className="flex items-center gap-4 border-t border-line bg-well px-4 py-2.5 text-xs text-ink-3"
                 >
                   <span>↑↓ navegar</span>
                   <span>↵ abrir</span>

@@ -2,56 +2,58 @@
 
 /*
  * Sistema visual da matricula.tech.
- * A referência é o quadro-verde da sala de aula: verde profundo para a
- * navegação, branco frio para o conteúdo e amarelo-giz só para marcar onde
- * você está. Títulos em serifa (voz editorial), interface e números em grotesca.
+ * Tema escuro único: fundo quase preto, texto cinza-claro e um azul-petróleo
+ * como cor de ação. O menu e o conteúdo ficam sobre o mesmo fundo, separados
+ * por uma linha. Tudo em uma grotesca só, títulos incluídos.
  */
 @theme {
-  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-news), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  /* Superfícies */
-  --color-paper: #f4f6f5;
-  --color-surface: #ffffff;
-  --color-sunken: #eceeed;
-  --color-line: #dde4e1;
-  --color-line-strong: #c3cdc9;
+  /* Superfícies, da mais funda à mais alta */
+  --color-well: #17191c;
+  --color-paper: #15171b;
+  --color-surface: #1f2125;
+  --color-sunken: #282a2f;
+  --color-line: #2a2c30;
+  --color-line-strong: #45474b;
 
   /* Texto */
-  --color-ink: #10201c;
-  --color-ink-2: #45564f;
-  --color-ink-3: #6f7f79;
+  --color-ink: #dbdee3;
+  --color-ink-2: #a0a3a9;
+  --color-ink-3: #85888e;
+  --color-ink-4: #63666b;
 
-  /* Quadro-verde: navegação e painéis de marca */
-  --color-board: #0d3a32;
-  --color-board-2: #14493f;
-  --color-board-line: #24594e;
-  --color-chalk: #eef4f1;
-  --color-chalk-2: #a9c2ba;
-  --color-giz: #f3c64b;
+  /* Menu lateral e painéis de marca: o mesmo fundo da página */
+  --color-board: #15171b;
+  --color-board-2: #212327;
+  --color-board-line: #2a2c30;
+  --color-chalk: #dbdee3;
+  --color-chalk-2: #95989d;
 
-  /* Ação */
-  --color-brand: #0c7f69;
-  --color-brand-strong: #0a6654;
-  --color-brand-soft: #e3f3ee;
+  /* Ação. `brand` é fundo de botão (texto branco); `brand-strong` é texto e ícone sobre o escuro. */
+  --color-brand: #0e7a83;
+  --color-brand-deep: #0a646b;
+  --color-brand-strong: #63bcc6;
+  --color-brand-soft: #10373c;
 
-  /* Séries dos gráficos, em ordem fixa. Validadas para daltonismo sobre branco. */
-  --color-series-1: #0e8a72;
-  --color-series-2: #e2621b;
-  --color-series-3: #3a6fd8;
-  --color-series-1-light: #9fd3c6;
+  /* Séries dos gráficos, em ordem fixa. Validadas para daltonismo sobre a superfície escura (#1f2125). */
+  --color-series-1: #19a59b;
+  --color-series-2: #e0762f;
+  --color-series-3: #9887ef;
+  --color-series-1-light: #94d8d1;
 
-  /* Estado */
-  --color-danger: #b3261e;
-  --color-danger-soft: #fbeceb;
+  /* Estado. `danger` é texto; `danger-solid` é fundo de botão. */
+  --color-danger: #f0857d;
+  --color-danger-solid: #c0392f;
+  --color-danger-soft: #3a1d1c;
 
   --radius-control: 8px;
   --radius-card: 12px;
 
   /* Elevação em três degraus: cartão em repouso, cartão sob o cursor, camada flutuante. */
-  --shadow-card: 0 1px 2px rgb(16 32 28 / 0.04), 0 1px 1px rgb(16 32 28 / 0.03);
-  --shadow-lift: 0 6px 16px -6px rgb(16 32 28 / 0.14), 0 2px 4px -2px rgb(16 32 28 / 0.06);
-  --shadow-pop: 0 24px 48px -16px rgb(16 32 28 / 0.28), 0 8px 16px -8px rgb(16 32 28 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-lift: 0 8px 20px -8px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 24px 48px -12px rgb(0 0 0 / 0.65), 0 8px 16px -8px rgb(0 0 0 / 0.4);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -61,7 +63,7 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   body {
@@ -74,20 +76,20 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-brand-strong);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  /* A serifa de título fica mais firme com o espaçamento um pouco fechado. */
-  .font-serif {
+  /* Títulos grandes ficam mais firmes com o espaçamento um pouco fechado. */
+  h1,
+  h2 {
     letter-spacing: -0.012em;
-    font-optical-sizing: auto;
   }
 
   ::selection {
-    background: var(--color-giz);
-    color: var(--color-ink);
+    background: var(--color-brand);
+    color: #fff;
   }
 }
 
@@ -110,6 +112,27 @@
     box-shadow: var(--shadow-lift);
     transform: translateY(-1px);
   }
+}
+
+/* Os dois atalhos da tela inicial: um cartão aceso e um fundo, com a luz no canto de cima. */
+@utility promo {
+  display: block;
+  height: 100%;
+  min-height: 108px;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: filter 160ms var(--ease-out);
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
+@utility promo-bright {
+  background: radial-gradient(120% 150% at 100% 0%, #3d979d 0%, #016a71 52%);
+}
+
+@utility promo-deep {
+  background: radial-gradient(120% 150% at 100% 0%, #0f474d 0%, #081f22 58%);
 }
 
 /* Entrada de camadas flutuantes (paleta, menus): resposta a uma ação da pessoa. */
@@ -165,7 +188,7 @@
   }
 }
 
-/* Rolagem do quadro-verde: barra fina, na cor da linha do quadro. */
+/* Rolagem do menu lateral: barra fina, na cor da linha. */
 @utility scroll-board {
   scrollbar-width: thin;
   scrollbar-color: var(--color-board-line) transparent;

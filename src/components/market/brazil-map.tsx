@@ -8,8 +8,9 @@ import map from "@/data/brasil-ufs.json";
 import { formatCount, formatNumber, formatPercent } from "@/lib/format";
 import { CLASSES, MAP_METRICS, classBreaks, classOf, type MetricId, type UfRow } from "@/lib/market/uf-map";
 
-// Uma cor só, do claro ao escuro: no mapa a cor diz quantidade, não categoria.
-const RAMP = ["#dcefe9", "#a9d6c9", "#6fb9a6", "#2f9480", "#0a6654"];
+// Uma cor só, do escuro ao claro: no mapa a cor diz quantidade, não categoria.
+// Sobre o fundo escuro, o valor baixo fica perto do fundo e o alto acende.
+const RAMP = ["#173a3c", "#1a5658", "#1c7672", "#1f9d93", "#8adcd3"];
 
 // Estados pequenos demais para a sigla caber dentro do contorno.
 const NO_LABEL = new Set(["DF", "RJ", "ES", "SE", "AL", "PE", "PB", "RN"]);
@@ -62,7 +63,7 @@ export function BrazilMap({ rows, initial }: Props) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="O que o mapa mostra" className="scroll-strip flex max-w-full rounded-control bg-sunken p-0.5 text-sm">
+        <div role="group" aria-label="O que o mapa mostra" className="scroll-strip flex max-w-full rounded-control bg-well p-0.5 text-sm">
           {MAP_METRICS.map((item) => (
             <button
               key={item.id}
@@ -71,7 +72,7 @@ export function BrazilMap({ rows, initial }: Props) {
               onClick={() => setMetric(item.id)}
               className={cn(
                 "h-8 shrink-0 rounded-md px-2.5 font-medium whitespace-nowrap transition-colors sm:px-3 pointer-coarse:h-9",
-                metric === item.id ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
+                metric === item.id ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
               )}
             >
               {item.label}
@@ -136,7 +137,7 @@ export function BrazilMap({ rows, initial }: Props) {
                         dominantBaseline="central"
                         fontSize="11"
                         fontWeight="600"
-                        fill={level >= 3 ? "#ffffff" : "var(--color-ink)"}
+                        fill={level >= 3 ? "#0c1113" : "var(--color-ink)"}
                         className="pointer-events-none select-none"
                       >
                         {shape.uf}
@@ -149,11 +150,11 @@ export function BrazilMap({ rows, initial }: Props) {
             {hover && hovered ? (
               <div
                 aria-hidden
-                className="pointer-events-none absolute z-10 rounded-control bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lift"
+                className="pointer-events-none absolute z-10 rounded-control bg-ink px-2.5 py-1.5 text-xs whitespace-nowrap text-paper shadow-lift"
                 style={{ left: hover.x, top: hover.y - 12, transform: "translate(-50%, -100%)" }}
               >
                 <span className="font-semibold">{hovered.nome}</span>
-                <span className="ml-2 text-white/80">{valueLabel(hovered, metric)}</span>
+                <span className="ml-2 text-paper/70">{valueLabel(hovered, metric)}</span>
               </div>
             ) : null}
           </div>
@@ -173,7 +174,7 @@ export function BrazilMap({ rows, initial }: Props) {
 
         <section aria-live="polite" className="rounded-card border border-line bg-paper p-5">
           <p className="text-sm text-ink-3">{shown.uf}</p>
-          <h3 className="font-serif text-2xl leading-tight font-medium text-ink">{shown.nome}</h3>
+          <h3 className="text-2xl leading-tight font-medium text-ink">{shown.nome}</h3>
 
           <p className="mt-4 text-[1.75rem] leading-none font-semibold text-ink">{formatNumber(shown.mat)}</p>
           <p className="mt-1 text-sm text-ink-2">matrículas na educação básica em 2024</p>

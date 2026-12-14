@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeft } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import { RailTip } from "@/components/shell/nav";
@@ -42,10 +42,10 @@ export function SidebarToggle() {
       aria-expanded={!rail}
       aria-controls="menu-lateral"
       aria-label={label}
-      className="group relative mt-auto hidden h-10 items-center gap-3 rounded-control px-3 text-sm font-medium text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk lg:flex lg:rail:size-10 lg:rail:justify-center lg:rail:px-0"
+      title={rail ? undefined : label}
+      className="group relative hidden size-8 shrink-0 items-center justify-center rounded-md text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk lg:flex lg:rail:size-9"
     >
-      {rail ? <PanelLeftOpen aria-hidden className="size-[18px] shrink-0" /> : <PanelLeftClose aria-hidden className="size-[18px] shrink-0" />}
-      <span className="lg:rail:hidden">Recolher menu</span>
+      <PanelLeft aria-hidden strokeWidth={1.5} className="size-4" />
       <RailTip>{label}</RailTip>
     </button>
   );

@@ -11,7 +11,7 @@ export function PageHeader({ title, headline, children }: { title: string; headl
       <div className="min-w-0 max-w-full">
         <h1 className="text-sm font-semibold text-brand-strong">{title}</h1>
         {headline ? (
-          <p className="mt-1 max-w-3xl font-serif text-[2rem] leading-[1.15] font-medium text-ink text-balance">{headline}</p>
+          <p className="mt-1 max-w-3xl text-[2rem] leading-[1.15] font-medium text-ink text-balance">{headline}</p>
         ) : null}
       </div>
       {children}
@@ -23,7 +23,7 @@ export function PageHeader({ title, headline, children }: { title: string; headl
 export function YearPicker({ years, selected, basePath }: { years: number[]; selected: number; basePath: string }) {
   const latest = years[years.length - 1];
   return (
-    <nav aria-label="Ano" className="scroll-strip flex max-w-full rounded-control bg-sunken p-0.5 text-sm">
+    <nav aria-label="Ano" className="scroll-strip flex max-w-full rounded-control bg-well p-0.5 text-sm">
       {years.map((year) => (
         <Link
           key={year}
@@ -32,7 +32,7 @@ export function YearPicker({ years, selected, basePath }: { years: number[]; sel
           scroll={false}
           className={cn(
             "flex h-8 shrink-0 items-center rounded-md px-3 font-medium transition-colors",
-            year === selected ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
+            year === selected ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
           )}
         >
           {year}
@@ -69,7 +69,7 @@ export function MarketPageSkeleton({ title }: { title: string }) {
 export function NoData({ what }: { what: string }) {
   return (
     <div className="rounded-card border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
-      <p className="font-serif text-xl font-medium text-ink">Ainda não há dados de {what}.</p>
+      <p className="text-xl font-medium text-ink">Ainda não há dados de {what}.</p>
       <p className="mx-auto mt-2 max-w-md text-ink-2">
         Os indicadores entram pelo pipeline de dados. Depois da próxima carga, eles aparecem aqui.
       </p>

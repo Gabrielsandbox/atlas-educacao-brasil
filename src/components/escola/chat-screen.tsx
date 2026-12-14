@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowUp, ArrowUpRight, Check, Copy, Mic, Square } from "lucide-react";
+import { ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, Compass, Copy, Database, Gauge, MessageSquareText, Mic, Plug, Plus, Search, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useDictation } from "@/components/escola/use-dictation";
 import { BrandMark } from "@/components/shell/brand";
+import { MENU_ITEM, MENU_PANEL, usePopover } from "@/components/shell/use-popover";
 import type { AskEvent } from "@/lib/assistente/ask";
 import { limitMessage, toUsageSummary, type UsageSummary } from "@/lib/assistente/usage";
 import { cn } from "@/lib/cn";
@@ -42,6 +43,8 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
   const field = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
   const sentQuestion = useRef(false);
+  // O campo da tela inicial pergunta ao analista ou busca na base (indicadores e notícias).
+  const [mode, setMode] = useState<Mode>("perguntar");
 
   const started = messages.length > 0;
   const pending = live !== null;
@@ -157,83 +160,112 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
     element.style.height = `${Math.min(element.scrollHeight, 168)}px`;
   }, [draft, started]);
 
+  const searching = !started && mode === "buscar";
+
+  function submit() {
+    const text = draft.trim();
+    // Sem texto, o botão só leva o cursor ao campo.
+    if (!text) {
+      field.current?.focus();
+      return;
+    }
+    if (searching) {
+      dictation.stop();
+      router.push(`/busca?q=${encodeURIComponent(text.slice(0, 100))}`);
+      return;
+    }
+    void send(text);
+  }
+
+  const placeholder = dictation.listening
+    ? "Pode falar. O texto aparece aqui."
+    : searching
+      ? "Busque um indicador ou uma notícia…"
+      : started
+        ? "Pergunte mais alguma coisa…"
+        : "Pergunte qualquer coisa…";
+
   const composer = (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        void send(draft);
+        submit();
       }}
     >
       <div
         className={cn(
-          "rounded-2xl border bg-surface shadow-sm transition-colors focus-within:border-brand",
-          dictation.listening ? "border-brand" : "border-line-strong",
+          "rounded-2xl border bg-surface transition-colors",
+          dictation.listening ? "border-brand-strong/70" : "border-line focus-within:border-line-strong",
         )}
       >
         {dictation.listening ? (
-          <p role="status" className="flex items-center gap-2 border-b border-line px-4 py-2 text-sm text-ink-2">
+          <p role="status" className="flex items-center gap-2 border-b border-line px-5 py-2 text-sm text-ink-2">
             <span aria-hidden className="size-2 shrink-0 animate-pulse rounded-full bg-danger" />
             <span className="font-medium text-ink">Ouvindo</span>
             <span>{clock(dictation.seconds)}</span>
             <span className="min-w-0 flex-1 truncate text-ink-3">{dictation.interim}</span>
           </p>
         ) : null}
-        <div className="flex items-end gap-1.5 px-3 py-2">
-          <label htmlFor="pergunta" className="sr-only">
-            Pergunta ao assistente
-          </label>
-          <textarea
-            ref={field}
-            id="pergunta"
-            value={draft}
-            rows={started ? 1 : 2}
-            disabled={Boolean(limit)}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                void send(draft);
-              }
-              if (event.key === "Escape" && dictation.listening) dictation.stop();
-            }}
-            placeholder={dictation.listening ? "Pode falar. O texto aparece aqui." : "Pergunte sobre matrícula, mensalidade, FUNDEB, concorrência"}
-            className="min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-[15px] text-ink outline-none placeholder:truncate placeholder:text-ink-3 disabled:cursor-not-allowed"
-          />
-          {dictation.supported && !pending ? (
-            <IconButton
-              type="button"
-              onClick={dictation.listening ? dictation.stop : dictation.start}
-              disabled={Boolean(limit)}
-              aria-pressed={dictation.listening}
-              label={dictation.listening ? "Parar de ouvir" : "Ditar a pergunta"}
-              className={dictation.listening ? "bg-brand-soft text-brand-strong" : "text-ink-2 hover:bg-sunken hover:text-ink"}
-            >
-              {dictation.listening ? <Square aria-hidden className="size-3.5 fill-current" /> : <Mic aria-hidden className="size-[18px]" />}
-            </IconButton>
-          ) : null}
-          {/* As chaves separam os dois botões: sem elas o React reaproveita o mesmo
-              elemento, o "Parar" vira "Enviar" no meio do clique e a pergunta é reenviada. */}
-          {pending ? (
-            <IconButton
-              key="parar"
-              type="button"
-              onClick={() => request.current?.abort()}
-              label="Parar a resposta"
-              className="bg-ink text-white hover:bg-ink-2"
-            >
-              <Square aria-hidden className="size-3.5 fill-current" />
-            </IconButton>
-          ) : (
-            <IconButton
-              key="enviar"
-              type="submit"
-              disabled={draft.trim().length === 0 || Boolean(limit)}
-              label="Enviar pergunta"
-              className="bg-brand text-white hover:bg-brand-strong"
-            >
-              <ArrowUp aria-hidden className="size-4" />
-            </IconButton>
-          )}
+        <label htmlFor="pergunta" className="sr-only">
+          {searching ? "Busca na base" : "Pergunta ao assistente"}
+        </label>
+        <textarea
+          ref={field}
+          id="pergunta"
+          value={draft}
+          rows={started ? 1 : 2}
+          disabled={Boolean(limit) && !searching}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              submit();
+            }
+            if (event.key === "Escape" && dictation.listening) dictation.stop();
+          }}
+          placeholder={placeholder}
+          className="block w-full resize-none bg-transparent px-5 pt-4 text-base leading-6 text-ink outline-none placeholder:truncate placeholder:text-ink-3 disabled:cursor-not-allowed"
+        />
+        <div className="flex items-center gap-2 px-3 pt-1.5 pb-3">
+          <Starters items={starters} up={started} disabled={pending || Boolean(limit)} onPick={(item) => void send(item)} />
+          {started ? null : <ModeSwitch mode={mode} onChange={setMode} />}
+          <div className="ml-auto flex items-center gap-1">
+            {/* No celular a linha não comporta o menu das fontes; o mesmo caminho está no pé da tela. */}
+            {started ? null : (
+              <div className="hidden sm:block">
+                <SourcesMenu usage={usage} />
+              </div>
+            )}
+            {dictation.supported && !pending ? (
+              <IconButton
+                type="button"
+                onClick={dictation.listening ? dictation.stop : dictation.start}
+                disabled={Boolean(limit) && !searching}
+                aria-pressed={dictation.listening}
+                label={dictation.listening ? "Parar de ouvir" : "Ditar a pergunta"}
+                className={dictation.listening ? "bg-brand-soft text-brand-strong" : "text-ink-2 hover:bg-sunken hover:text-ink"}
+              >
+                {dictation.listening ? <Square aria-hidden className="size-3 fill-current" /> : <Mic aria-hidden strokeWidth={1.5} className="size-4" />}
+              </IconButton>
+            ) : null}
+            {/* As chaves separam os dois botões: sem elas o React reaproveita o mesmo
+                elemento, o "Parar" vira "Enviar" no meio do clique e a pergunta é reenviada. */}
+            {pending ? (
+              <IconButton key="parar" type="button" onClick={() => request.current?.abort()} label="Parar a resposta" className="bg-ink text-paper hover:bg-white">
+                <Square aria-hidden className="size-3 fill-current" />
+              </IconButton>
+            ) : (
+              <IconButton
+                key="enviar"
+                type="submit"
+                disabled={Boolean(limit) && !searching}
+                label={searching ? "Buscar" : "Enviar pergunta"}
+                className="bg-ink text-paper hover:bg-white"
+              >
+                <ArrowUp aria-hidden strokeWidth={2.25} className="size-4" />
+              </IconButton>
+            )}
+          </div>
         </div>
       </div>
     </form>
@@ -243,7 +275,7 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
   const notes = (
     <>
       {limit ? (
-        <p role="status" className="mt-3 rounded-control bg-sunken px-3 py-2.5 text-sm text-ink-2">
+        <p role="status" className="mt-3 rounded-control bg-surface px-3 py-2.5 text-sm text-ink-2">
           {limit}{" "}
           <Link href="/conta" className="font-medium text-brand-strong underline-offset-2 hover:underline">
             Ver o uso da conta
@@ -265,37 +297,46 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
   );
 
   if (!started) {
+    // A tela inicial: a marca, a pergunta e o campo no centro, dois atalhos abaixo e os links no pé.
+    // A margem negativa devolve o respiro que o layout dá às outras telas, para o pé encostar no fim.
     return (
-      <div className="mx-auto flex min-h-[calc(100dvh-16rem)] max-w-2xl flex-col justify-center py-8">
-        <h1 className="text-center font-serif text-[2.25rem] leading-[1.1] font-medium text-ink text-balance">
-          O que muda a matrícula da sua escola.
-        </h1>
-        <p className="mx-auto mt-3 max-w-md text-center text-ink-2">
-          Censo, IDEB, FUNDEB e as notícias. O que você contar sobre a sua escola fica no dossiê e muda a próxima resposta.
-        </p>
-        <div className="mt-8">{composer}</div>
-        {notes}
-        {limit || alert ? null : (
-          <p className="mt-2 px-1 text-sm text-ink-3">
-            Consulta o censo, o IDEB, o FUNDEB, o feed e os dados que o seu sistema enviar. Não inventa município.
-            {dictation.supported ? " Se preferir, toque no microfone e fale." : ""}
-          </p>
-        )}
-        <ul className="mt-6 divide-y divide-line border-y border-line">
-          {starters.map((item) => (
-            <li key={item}>
-              <button
-                type="button"
-                disabled={pending || Boolean(limit)}
-                onClick={() => void send(item)}
-                className="flex min-h-12 w-full items-center justify-between gap-4 py-2.5 text-left text-ink-2 hover:text-ink disabled:opacity-50"
-              >
-                <span>{item}</span>
-                <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-3" />
-              </button>
+      <div className="-mb-16 flex min-h-[calc(100dvh-4.5rem)] flex-col items-center">
+        <div className="w-full max-w-[640px] pt-[max(1.5rem,9vh)]">
+          <BrandMark className="mx-auto size-10 text-ink" />
+          <h1 className="mt-3 text-center text-[1.625rem] leading-8 font-normal tracking-[-0.02em] text-ink text-balance">O que você quer saber?</h1>
+          <div className="mt-10">{composer}</div>
+          {notes}
+          <ul className="mt-[38px] grid gap-3 sm:grid-cols-2">
+            <li>
+              <Link href="/descubra" className="promo promo-bright">
+                <span className="flex items-center gap-2 text-sm leading-5 font-medium text-white">
+                  <Compass aria-hidden strokeWidth={1.5} className="size-[18px] shrink-0" />
+                  Descubra o que mudou hoje
+                </span>
+                <span className="mt-1 block text-xs leading-4 text-[#bcd9db]">O mercado, o mapa por estado e as notícias da educação, lidos para a sua escola.</span>
+              </Link>
             </li>
-          ))}
-        </ul>
+            <li>
+              <Link href="/integracoes" className="promo promo-deep">
+                <span className="flex items-center gap-2.5 text-sm leading-5 font-medium text-white">
+                  <Plug aria-hidden strokeWidth={1.5} className="size-[18px] shrink-0" />
+                  <span className="min-w-0 flex-1">Ligue o sistema da sua instituição</span>
+                  <span className="shrink-0 rounded-[5px] bg-brand-soft px-1.5 py-0.5 text-[11px] leading-[14px] font-medium tracking-wide text-[#4e99a3]">NOVO</span>
+                </span>
+                <span className="mt-1 block text-xs leading-4 text-[#b6bdbe]">Turmas, matrículas e cobranças entram na conversa, sem nenhum dado pessoal.</span>
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <p className="mt-auto pt-10 pb-3.5 text-xs leading-4 text-[#8791a0]">
+          <Link href="/fontes" className="underline underline-offset-2 hover:text-ink">
+            Fontes dos dados
+          </Link>
+          <span aria-hidden> · </span>
+          <Link href="/conta" className="underline underline-offset-2 hover:text-ink">
+            Uso do assistente
+          </Link>
+        </p>
       </div>
     );
   }
@@ -303,12 +344,12 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
   const streamed = live ? visibleText(live.text) : "";
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-12rem)] max-w-3xl flex-col">
+    <div className="mx-auto flex min-h-[calc(100dvh-8.5rem)] max-w-3xl flex-col pt-4">
       <h1 className="sr-only">Conversa com o assistente</h1>
       <div className="flex flex-1 flex-col gap-8 pb-6">
         {messages.map((message, index) =>
           message.role === "user" ? (
-            <p key={index} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-brand-soft px-4 py-3 wrap-anywhere whitespace-pre-wrap text-ink">
+            <p key={index} className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-surface px-4 py-3 wrap-anywhere whitespace-pre-wrap text-ink">
               {message.content}
             </p>
           ) : (
@@ -353,9 +394,9 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
             </article>
           ) : (
             <div role="status" className="flex items-center gap-3 text-sm text-ink-3">
-              <span aria-hidden className="flex h-8 items-center gap-1 rounded-full bg-surface px-3 shadow-card">
+              <span aria-hidden className="flex h-8 items-center gap-1 rounded-full bg-surface px-3">
                 {[0, 1, 2].map((dot) => (
-                  <span key={dot} className="size-1.5 rounded-full bg-brand" style={{ animation: `typing 1.2s ${dot * 0.15}s ease-in-out infinite` }} />
+                  <span key={dot} className="size-1.5 rounded-full bg-brand-strong" style={{ animation: `typing 1.2s ${dot * 0.15}s ease-in-out infinite` }} />
                 ))}
               </span>
               {live.status || "Lendo a sua pergunta"}…
@@ -372,13 +413,131 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
   );
 }
 
+type Mode = "perguntar" | "buscar";
+
+const MODES: { id: Mode; label: string; icon: typeof Search }[] = [
+  { id: "perguntar", label: "Perguntar", icon: MessageSquareText },
+  { id: "buscar", label: "Buscar", icon: Search },
+];
+
+/** O que o campo faz: pergunta ao analista ou busca indicadores e notícias na base. */
+function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+  return (
+    <div role="group" aria-label="O que o campo faz" className="flex h-9 items-center rounded-full bg-well p-[3px]">
+      {MODES.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={mode === id}
+          onClick={() => onChange(id)}
+          className={cn(
+            "flex h-[30px] items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors",
+            mode === id ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
+          )}
+        >
+          <Icon aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0" />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** O "+" do campo: as perguntas de partida, escritas a partir da leitura desta escola. */
+/** Na conversa o campo fica no pé da tela, então a lista abre para cima (`up`). */
+function Starters({ items, up, disabled, onPick }: { items: string[]; up: boolean; disabled: boolean; onPick: (item: string) => void }) {
+  const { open, setOpen, root, trigger, panel } = usePopover();
+  return (
+    <div ref={root} className="relative">
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Perguntas sugeridas"
+        title={open ? undefined : "Perguntas sugeridas"}
+        onClick={() => setOpen((value) => !value)}
+        className={cn("flex size-8 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-sunken hover:text-ink", open && "bg-sunken text-ink")}
+      >
+        <Plus aria-hidden strokeWidth={1.5} className={cn("size-[18px] transition-transform", open && "rotate-45")} />
+      </button>
+      {open ? (
+        <div ref={panel} role="menu" aria-label="Perguntas sugeridas" className={cn(MENU_PANEL, "left-0 w-[min(26rem,calc(100vw-3rem))]", up ? "bottom-full mb-2" : "top-full mt-2")}>
+          <p className="px-2.5 pt-1.5 pb-1 text-xs text-ink-3">Comece por uma pergunta da sua escola</p>
+          {items.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="menuitem"
+              disabled={disabled}
+              onClick={() => {
+                setOpen(false);
+                onPick(item);
+              }}
+              className={cn(MENU_ITEM, "h-auto min-h-9 items-start py-2 leading-5 disabled:opacity-50")}
+            >
+              <span className="min-w-0 flex-1">{item}</span>
+              <ArrowUpRight aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-3" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** De onde o analista responde, com o caminho para cada base e para o uso da conta. */
+function SourcesMenu({ usage }: { usage: UsageSummary | null }) {
+  const { open, setOpen, root, trigger, panel } = usePopover();
+  const close = () => setOpen(false);
+  return (
+    <div ref={root} className="relative">
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={cn("flex h-8 items-center gap-1 rounded-full pr-2 pl-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink", open && "bg-sunken text-ink")}
+      >
+        Fontes
+        <ChevronDown aria-hidden strokeWidth={1.5} className={cn("size-4 transition-transform", open && "rotate-180")} />
+      </button>
+      {open ? (
+        <div ref={panel} role="menu" aria-label="De onde o analista responde" className={cn(MENU_PANEL, "top-full right-0 mt-2 w-72")}>
+          <p className="px-2.5 pt-1.5 pb-1 text-xs text-ink-3">O analista responde a partir de</p>
+          <Link href="/fontes" role="menuitem" onClick={close} className={MENU_ITEM}>
+            <BookOpen aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-ink-3" />
+            Censo, IDEB, FUNDEB e IBGE
+          </Link>
+          <Link href="/descubra#noticias" role="menuitem" onClick={close} className={MENU_ITEM}>
+            <Compass aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-ink-3" />
+            Notícias do dia
+          </Link>
+          <Link href="/dados" role="menuitem" onClick={close} className={MENU_ITEM}>
+            <Database aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-ink-3" />
+            Dados do seu sistema
+          </Link>
+          <div className="mt-1.5 border-t border-line pt-1.5">
+            <Link href="/conta" role="menuitem" onClick={close} className={MENU_ITEM}>
+              <Gauge aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-ink-3" />
+              <span className="min-w-0 flex-1">Uso do assistente</span>
+              {usage ? <span className="text-xs text-ink-3">{Math.round(usage.percentual)}% do mês</span> : null}
+            </Link>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** Botão redondo só com ícone: o nome vai para o leitor de tela e aparece como dica no hover e no foco. */
 function IconButton({ label, className, children, ...props }: React.ComponentProps<"button"> & { label: string }) {
   return (
     <button
       aria-label={label}
       className={cn(
-        "group relative mb-0.5 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40 pointer-coarse:size-11",
+        "group relative flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40 pointer-coarse:size-10",
         className,
       )}
       {...props}
@@ -386,7 +545,7 @@ function IconButton({ label, className, children, ...props }: React.ComponentPro
       {children}
       <span
         aria-hidden
-        className="pointer-events-none absolute right-0 bottom-full z-10 mb-2 rounded-control bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 transition-opacity delay-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-disabled:hidden"
+        className="pointer-events-none absolute right-0 bottom-full z-10 mb-2 rounded-md bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-paper opacity-0 transition-opacity delay-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-disabled:hidden"
       >
         {label}
       </span>
@@ -397,7 +556,7 @@ function IconButton({ label, className, children, ...props }: React.ComponentPro
 function Byline() {
   return (
     <p className="flex items-center gap-2 text-sm font-semibold text-brand-strong">
-      <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-board text-chalk">
+      <span aria-hidden className="flex size-6 items-center justify-center rounded-full border border-line bg-surface text-ink">
         <BrandMark className="size-3.5" />
       </span>
       Analista

@@ -27,7 +27,7 @@ export function Briefing({ school, stories }: { school: School; stories: Story[]
   return (
     <section aria-labelledby="briefing" className="card p-5 md:p-6">
       <p className="text-sm font-semibold text-brand-strong">Para a sua escola</p>
-      <h2 id="briefing" className="mt-1 max-w-2xl font-serif text-2xl leading-snug font-medium text-ink text-balance">
+      <h2 id="briefing" className="mt-1 max-w-2xl text-2xl leading-snug font-medium text-ink text-balance">
         {municipio ? `${municipio.nome} tem ${int(municipio.mat)} matrículas na educação básica.` : "O briefing usa a cidade da ficha."}
       </h2>
       <p className="mt-2 max-w-2xl text-ink-2">

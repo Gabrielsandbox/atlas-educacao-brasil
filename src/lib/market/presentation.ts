@@ -1,14 +1,14 @@
 // Como cada dimensão aparece na tela: nome e cor. A cor acompanha a entidade
-// (presencial é sempre verde), nunca a posição dela no gráfico.
+// (presencial é sempre a mesma cor), nunca a posição dela no gráfico.
 
 import { formatDelta } from "@/lib/format";
 
 import { percentChange, type Observation } from "./series";
 
 export const COLOR = {
-  one: "#0e8a72",
-  two: "#e2621b",
-  three: "#3a6fd8",
+  one: "#19a59b",
+  two: "#e0762f",
+  three: "#9887ef",
 } as const;
 
 export const MODALITY = [

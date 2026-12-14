@@ -22,7 +22,7 @@ import {
   type Observation,
 } from "@/lib/market/series";
 import { buildSnapshot } from "@/lib/market/snapshot";
-import { safeNextPath } from "@/lib/navigation";
+import { HOME_PATH, safeNextPath } from "@/lib/navigation";
 
 function obs(indicator: string, year: number, dimension: string, value: number, extra: Partial<Observation> = {}): Observation {
   return { indicator, territory: "BR", year, dimension, value, status: "oficial", note: null, ...extra };
@@ -133,10 +133,10 @@ describe("manchetes", () => {
 describe("safeNextPath", () => {
   it("só aceita caminhos internos", () => {
     expect(safeNextPath("/mercado/basica?ano=2024")).toBe("/mercado/basica?ano=2024");
-    expect(safeNextPath("https://evil.example")).toBe("/descubra");
-    expect(safeNextPath("//evil.example")).toBe("/descubra");
-    expect(safeNextPath("/\\evil.example")).toBe("/descubra");
-    expect(safeNextPath(undefined)).toBe("/descubra");
-    expect(safeNextPath("/")).toBe("/descubra");
+    expect(safeNextPath("https://evil.example")).toBe(HOME_PATH);
+    expect(safeNextPath("//evil.example")).toBe(HOME_PATH);
+    expect(safeNextPath("/\\evil.example")).toBe(HOME_PATH);
+    expect(safeNextPath(undefined)).toBe(HOME_PATH);
+    expect(safeNextPath("/")).toBe(HOME_PATH);
   });
 });

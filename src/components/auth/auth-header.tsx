@@ -1,7 +1,7 @@
 export function AuthHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <header className="mb-8">
-      <h1 className="font-serif text-3xl leading-tight font-medium text-ink">{title}</h1>
+      <h1 className="text-3xl leading-tight font-medium text-ink">{title}</h1>
       {children ? <p className="mt-2 text-ink-2">{children}</p> : null}
     </header>
   );

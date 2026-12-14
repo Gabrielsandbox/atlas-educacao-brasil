@@ -7,6 +7,7 @@ import type { FormState } from "@/lib/actions/auth";
 import { getCurrentUser } from "@/lib/auth";
 import { plans } from "@/lib/escola/account";
 import { parseProfile, toRow } from "@/lib/escola/profile";
+import { HOME_PATH } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 const PROFILE_FIELDS = [
@@ -33,7 +34,7 @@ export async function saveProfile(_previous: FormState, form: FormData): Promise
 
   // A ficha muda a leitura inteira: lugar, ações, marketing, ferramentas e o resumo no topo.
   revalidatePath("/", "layout");
-  if (!existing) redirect("/descubra");
+  if (!existing) redirect(HOME_PATH);
   return { message: "Ficha salva.", values: input };
 }
 

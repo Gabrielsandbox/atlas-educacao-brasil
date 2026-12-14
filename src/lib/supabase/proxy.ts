@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/env";
+import { HOME_PATH } from "@/lib/navigation";
 
 /** Rotas abertas a quem não entrou. Todo o resto exige sessão. A landing ("/") também é aberta. */
 const PUBLIC_PATHS = [
@@ -18,7 +19,7 @@ const PUBLIC_PATHS = [
 /** Rotas que não fazem sentido para quem já entrou. */
 const SIGNED_OUT_ONLY = ["/entrar", "/criar-conta", "/recuperar-senha"];
 /** Para onde vai quem já entrou. Sem ficha, ela leva ao formulário da instituição. */
-const HOME = "/descubra";
+const HOME = HOME_PATH;
 
 function matches(pathname: string, paths: string[]): boolean {
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

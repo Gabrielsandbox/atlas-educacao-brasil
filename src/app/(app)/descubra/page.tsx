@@ -63,11 +63,11 @@ async function Reading() {
           </span>{" "}
           {today}.
         </p>
-        <h1 className="mt-2 max-w-3xl font-serif text-[2.5rem] leading-[1.08] font-medium text-ink text-balance">{spineLine(place)}</h1>
+        <h1 className="mt-2 max-w-3xl text-[2.5rem] leading-[1.08] font-medium text-ink text-balance">{spineLine(place)}</h1>
       </header>
 
       <form action="/assistente" className="mt-7 max-w-3xl">
-        <div className="flex items-center gap-2 rounded-2xl border border-line-strong bg-surface py-1.5 pr-1.5 pl-4 shadow-card focus-within:border-brand">
+        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface py-1.5 pr-1.5 pl-4 focus-within:border-line-strong">
           <label htmlFor="pergunta-descubra" className="sr-only">
             Pergunta ao assistente
           </label>
@@ -80,7 +80,7 @@ async function Reading() {
             placeholder={`Pergunte sobre ${profile.institutionName}: matrícula, mensalidade, concorrência`}
             className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
           />
-          <button type="submit" aria-label="Perguntar ao assistente" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white transition-colors hover:bg-brand-strong">
+          <button type="submit" aria-label="Perguntar ao assistente" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-paper transition-colors hover:bg-white">
             <ArrowUp aria-hidden className="size-4" />
           </button>
         </div>
@@ -124,7 +124,7 @@ async function Reading() {
               <ArrowRight aria-hidden className="size-4" />
             </Link>
           </div>
-          <h2 className="mt-1 max-w-3xl font-serif text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">{lead.title}</h2>
+          <h2 className="mt-1 max-w-3xl text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">{lead.title}</h2>
           <p className="mt-3 max-w-3xl text-ink">{lead.move}</p>
           <p className="mt-2 max-w-3xl text-ink-2">{lead.why}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -137,7 +137,7 @@ async function Reading() {
   );
 }
 
-/** Atalhos para as três partes da página. Gruda abaixo do cabeçalho enquanto a pessoa rola. */
+/** Atalhos para as três partes da página. Gruda abaixo da barra do topo enquanto a pessoa rola. */
 function PartNav() {
   const parts = [
     { href: "#mercado", label: "Mercado" },
@@ -147,7 +147,7 @@ function PartNav() {
   return (
     <nav
       aria-label="Partes desta página"
-      className="scroll-strip sticky top-[76px] z-10 mt-8 w-fit max-w-full rounded-full border border-line bg-surface/95 p-1 shadow-lift backdrop-blur"
+      className="scroll-strip sticky top-[60px] z-10 mt-8 w-fit max-w-full rounded-full border border-line bg-surface/95 p-1 shadow-lift backdrop-blur"
     >
       <ul className="flex w-max gap-0.5">
         {parts.map((part) => (
@@ -361,7 +361,7 @@ export default function DiscoverPage(props: Props) {
             <h2 id="noticias-titulo" className="text-sm font-semibold text-brand-strong">
               Notícias
             </h2>
-            <p className="mt-1 max-w-3xl font-serif text-[2rem] leading-[1.15] font-medium text-ink text-balance">O que mudou na educação</p>
+            <p className="mt-1 max-w-3xl text-[2rem] leading-[1.15] font-medium text-ink text-balance">O que mudou na educação</p>
           </div>
           <Suspense fallback={null}>
             <LastUpdate />

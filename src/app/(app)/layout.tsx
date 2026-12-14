@@ -1,102 +1,214 @@
-import { PenLine } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useId } from "react";
 
 import { Ask } from "@/components/escola/ask";
-import { Brand } from "@/components/shell/brand";
-import {
-  MobileDrawer,
-  MobileDrawerFallback,
-} from "@/components/shell/mobile-drawer";
-import {
-  RailTip,
-  SidebarNav,
-  SidebarNavView,
-  ThreadLinks,
-} from "@/components/shell/nav";
+import { Wordmark } from "@/components/shell/brand";
+import { CommandPalette, PaletteTrigger } from "@/components/shell/command-palette";
+import { MobileDrawer, MobileDrawerFallback } from "@/components/shell/mobile-drawer";
+import { SidebarNav, SidebarNavView, ThreadLinks } from "@/components/shell/nav";
 import { SidebarToggle } from "@/components/shell/sidebar-toggle";
 import { SpineBand } from "@/components/shell/spine-band";
-import { CommandPalette } from "@/components/shell/command-palette";
-import { UserMenu } from "@/components/shell/user-menu";
+import { TopActions } from "@/components/shell/top-actions";
+import { Avatar, UserMenu } from "@/components/shell/user-menu";
 import { getCurrentUser } from "@/lib/auth";
+import { getStories } from "@/lib/data/feed";
 import { getSchool, getThreads } from "@/lib/data/school";
 import { spineLine } from "@/lib/escola/lugar";
+import { HOME_PATH } from "@/lib/navigation";
 
-async function CurrentUserMenu() {
-  const user = await getCurrentUser();
-  return <UserMenu name={user.name} email={user.email} />;
+/** Título de seção do menu lateral. Quando é link, leva à lista inteira. */
+const SECTION_LABEL = "block px-5 text-[13px] leading-[18px] text-chalk-2";
+/** Linha de "nada por aqui" de uma seção do menu. */
+const SECTION_EMPTY = "mt-3 px-5 text-sm leading-5 text-ink-4";
+
+/** Três formas soltas, só enfeite: marcam o cartão da instituição no menu. */
+function Shapes({ className }: { className?: string }) {
+  // O menu é montado duas vezes (desktop e gaveta do celular): cada cópia tem os seus degradês.
+  const id = useId();
+  return (
+    <svg viewBox="0 0 46 58" aria-hidden className={className} width="46" height="58" fill="none">
+      <defs>
+        <radialGradient id={`${id}-a`} cx="35%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#7fd0f5" />
+          <stop offset="1" stopColor="#2f7fd6" />
+        </radialGradient>
+        <radialGradient id={`${id}-b`} cx="35%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#f6cf7a" />
+          <stop offset="1" stopColor="#d88a2a" />
+        </radialGradient>
+        <radialGradient id={`${id}-c`} cx="35%" cy="30%" r="80%">
+          <stop offset="0" stopColor="#f3a3dc" />
+          <stop offset="1" stopColor="#c05ab4" />
+        </radialGradient>
+      </defs>
+      <rect x="26" y="1" width="15" height="15" rx="4.5" transform="rotate(18 33.5 8.5)" fill={`url(#${id}-a)`} />
+      <circle cx="9.5" cy="27" r="8.5" fill={`url(#${id}-b)`} />
+      <path d="M28 40.5a6 6 0 0 1 12 0v9a6 6 0 0 1-12 0z" transform="rotate(-14 34 45)" fill={`url(#${id}-c)`} />
+    </svg>
+  );
+}
+
+/**
+ * A instituição e a frase com a leitura do lugar. Fica no menu em todas as
+ * telas: é o fio que liga as funções.
+ */
+async function SidebarSchool() {
+  const school = await getSchool();
+  if (!school) return null;
+  const line = spineLine(school.place);
+  return (
+    <section aria-labelledby="menu-instituicao" className="mt-[22px] shrink-0">
+      <h2 id="menu-instituicao" className={SECTION_LABEL}>
+        Instituição
+      </h2>
+      <div className="relative mx-3 mt-[17px] rounded-[10px] border border-line-strong p-2.5">
+        <div className="min-h-12 pr-14">
+          <Link href="/instituicao" className="block truncate text-xs leading-4 font-medium text-chalk underline-offset-2 hover:underline">
+            {school.profile.institutionName}
+          </Link>
+          <p className="line-clamp-3 text-xs leading-4 text-chalk-2">{line}</p>
+        </div>
+        <Shapes className="pointer-events-none absolute top-2.5 right-3" />
+        <Link
+          href={`/assistente?q=${encodeURIComponent(`Na minha escola, ${line} O que eu faço com isso?`.slice(0, 500))}`}
+          className="mt-5 flex h-8 items-center justify-center rounded-md bg-board-2 text-sm font-medium text-chalk transition-colors hover:bg-sunken"
+        >
+          Perguntar ao analista
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** As últimas notícias guardadas. A lista inteira fica em /salvos. */
+async function SidebarSaved() {
+  const stories = await getStories({ savedOnly: true, limit: 3 });
+  return (
+    <section aria-labelledby="menu-salvos" className="mt-7 shrink-0">
+      <h2 id="menu-salvos">
+        <Link href="/salvos" className={`${SECTION_LABEL} transition-colors hover:text-chalk`}>
+          Salvos
+        </Link>
+      </h2>
+      {stories.length === 0 ? (
+        <p className={SECTION_EMPTY}>Nenhuma notícia salva</p>
+      ) : (
+        <ul className="mt-1.5 px-2">
+          {stories.map((story) => (
+            <li key={story.id}>
+              <a
+                href={story.sources[0]?.url ?? "/salvos"}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={story.title}
+                className="block truncate rounded-md px-3 py-1.5 text-sm text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk"
+              >
+                {story.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 /** As conversas recentes. No desktop aparecem só as que cabem; a lista inteira fica em /conversas. */
 async function SidebarHistory() {
   const threads = await getThreads();
   return (
-    <section aria-labelledby="conversas" className="flex flex-col lg:min-h-0 lg:flex-1 lg:rail:hidden">
-      <h2 id="conversas" className="flex items-center justify-between px-3 text-sm font-semibold text-chalk">
-        Conversas
-        {threads.length > 0 ? (
-          <Link href="/conversas" className="-my-1 py-1 text-sm font-medium text-chalk-2 hover:text-chalk">
-            Ver todas
-          </Link>
-        ) : null}
+    <section aria-labelledby="menu-conversas" className="mt-7 flex flex-col lg:min-h-0 lg:flex-1">
+      <h2 id="menu-conversas">
+        <Link href="/conversas" className={`${SECTION_LABEL} transition-colors hover:text-chalk`}>
+          Conversas
+        </Link>
       </h2>
-      <div className="mt-1 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-        {threads.length === 0 ? <p className="px-3 text-sm text-chalk-2">As suas perguntas ficam aqui.</p> : <ThreadLinks threads={threads} />}
-      </div>
+      {threads.length === 0 ? (
+        <p className={SECTION_EMPTY}>Nenhuma conversa recente</p>
+      ) : (
+        <div className="mt-1.5 px-2 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+          <ThreadLinks threads={threads} />
+        </div>
+      )}
     </section>
   );
+}
+
+async function CurrentUserMenu() {
+  const user = await getCurrentUser();
+  return <UserMenu name={user.name} email={user.email} />;
 }
 
 /** Conteúdo da barra lateral, usado no desktop e na gaveta do celular. */
 function SidebarContent() {
   return (
     <>
-      <Link
-        href="/descubra"
-        className="self-start px-2 text-chalk lg:rail:self-center lg:rail:px-0"
-        aria-label="matricula.tech, ir para a Descubra"
-      >
-        <Brand className="lg:rail:[&>span]:hidden" />
-      </Link>
-      <Link
-        href="/assistente"
-        aria-label="Nova conversa"
-        className="group relative flex h-10 items-center gap-2 rounded-control border border-board-line px-3 text-[15px] font-medium text-chalk hover:bg-board-2 lg:rail:size-10 lg:rail:justify-center lg:rail:px-0"
-      >
-        <PenLine aria-hidden className="size-[18px] shrink-0 text-giz" />
-        <span className="lg:rail:hidden">Nova conversa</span>
-        <RailTip>Nova conversa</RailTip>
-      </Link>
+      <div className="flex h-[54px] shrink-0 items-center justify-between pr-3.5 pl-5 lg:rail:h-auto lg:rail:flex-col lg:rail:px-0 lg:rail:pt-2.5">
+        <Link href={HOME_PATH} aria-label="matricula.tech, ir para o início" className="text-chalk lg:rail:hidden">
+          <Wordmark />
+        </Link>
+        <div className="flex items-center lg:rail:flex-col-reverse lg:rail:gap-1">
+          <PaletteTrigger />
+          <SidebarToggle />
+        </div>
+      </div>
+
       {/* usePathname só resolve na requisição: o esqueleto mostra a navegação sem item marcado. */}
       <Suspense fallback={<SidebarNavView pathname={null} />}>
         <SidebarNav />
       </Suspense>
-      <Suspense fallback={<div className="lg:flex-1" />}>
-        <SidebarHistory />
-      </Suspense>
-      <SidebarToggle />
+
+      {/* As seções ocupam o que sobra da altura e não rolam: a lista de conversas mostra só o que cabe. */}
+      <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:rail:hidden">
+        <Suspense fallback={null}>
+          <SidebarSchool />
+        </Suspense>
+        <Suspense fallback={null}>
+          <SidebarSaved />
+        </Suspense>
+        <Suspense fallback={null}>
+          <SidebarHistory />
+        </Suspense>
+      </div>
+
+      <div className="mt-auto flex h-[52px] w-full shrink-0 items-center justify-between gap-3 border-t border-line px-[19px] lg:rail:justify-center lg:rail:px-0">
+        <Suspense
+          fallback={
+            <span className="flex items-center gap-2.5">
+              <Avatar />
+              <span className="skeleton h-4 w-20 lg:rail:hidden" />
+            </span>
+          }
+        >
+          <CurrentUserMenu />
+        </Suspense>
+        <Link
+          href="/planos"
+          className="flex h-6 shrink-0 items-center rounded-full border border-line px-[9px] text-xs font-medium text-chalk transition-colors hover:bg-board-2 lg:rail:hidden"
+        >
+          Ver planos
+        </Link>
+      </div>
     </>
   );
 }
 
-/** Uma frase com a leitura do lugar, presente em todas as telas: é o fio que liga as funções. */
+/**
+ * A leitura do lugar em uma faixa, para quando o cartão do menu não está à
+ * vista: no celular e com o menu recolhido.
+ */
 async function SchoolSpine() {
   const school = await getSchool();
   if (!school) return null;
   const line = spineLine(school.place);
   return (
     <SpineBand>
-      <div className="border-b border-line bg-surface px-5 py-2.5 lg:px-10">
+      <div className="border-b border-line px-5 py-2.5 lg:hidden lg:px-10 lg:rail:block">
         <p className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
           <span>
-            <span className="font-medium text-ink">
-              {school.profile.institutionName}.
-            </span>{" "}
-            {line}
+            <span className="font-medium text-ink">{school.profile.institutionName}.</span> {line}
           </span>
-          <Ask q={`Na minha escola, ${line} O que eu faço com isso?`}>
-            Perguntar
-          </Ask>
+          <Ask q={`Na minha escola, ${line} O que eu faço com isso?`}>Perguntar</Ask>
         </p>
       </div>
     </SpineBand>
@@ -105,29 +217,27 @@ async function SchoolSpine() {
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:rail:grid-cols-[64px_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:rail:grid-cols-[56px_minmax(0,1fr)]">
       {/* O menu cabe na altura da tela: nada rola. Só em janela muito baixa a rolagem volta, para nenhum item ficar inalcançável.
-          Recolhido, o conteúdo pode passar da borda: é por onde saem as dicas dos ícones. */}
+          Os menus suspensos e as dicas dos ícones saem pela borda, por isso o menu em si não corta o que passa dele. */}
       <aside
         id="menu-lateral"
-        className="scroll-board sticky top-0 z-30 hidden h-dvh flex-col gap-4 overflow-hidden bg-board px-4 py-5 *:shrink-0 lg:flex lg:rail:items-center lg:rail:overflow-visible lg:rail:px-3 [@media(max-height:600px)]:overflow-y-auto"
+        className="scroll-board sticky top-0 z-30 hidden h-dvh flex-col border-r border-line bg-board lg:flex lg:rail:items-center [@media(max-height:560px)]:overflow-y-auto"
       >
         <SidebarContent />
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-5 backdrop-blur lg:px-10">
-          <Suspense fallback={<MobileDrawerFallback />}>
-            <MobileDrawer>
-              <SidebarContent />
-            </MobileDrawer>
-          </Suspense>
-          <CommandPalette />
-          <div className="ml-auto shrink-0">
-            <Suspense
-              fallback={<div className="skeleton size-10 rounded-full" />}
-            >
-              <CurrentUserMenu />
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 bg-paper pr-3.5 pl-5 lg:pl-10">
+          <Link href={HOME_PATH} aria-label="matricula.tech, ir para o início" className="text-ink lg:hidden">
+            <Wordmark className="text-[1.15rem]" />
+          </Link>
+          <div className="ml-auto flex items-center gap-2">
+            <TopActions />
+            <Suspense fallback={<MobileDrawerFallback />}>
+              <MobileDrawer>
+                <SidebarContent />
+              </MobileDrawer>
             </Suspense>
           </div>
         </header>
@@ -136,10 +246,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <SchoolSpine />
         </Suspense>
 
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pt-8 pb-16 lg:px-10">
-          {children}
-        </main>
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pt-4 pb-16 lg:px-10">{children}</main>
       </div>
+
+      <CommandPalette />
     </div>
   );
 }

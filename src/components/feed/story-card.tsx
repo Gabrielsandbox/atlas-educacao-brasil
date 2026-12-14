@@ -50,7 +50,7 @@ export function LeadStory({ story, now }: { story: Story; now: Date }) {
       {story.imageUrl ? <StoryImage src={story.imageUrl} className="aspect-[16/10] md:h-full" /> : null}
       <div className={story.imageUrl ? "flex flex-col" : "flex flex-col md:col-span-2"}>
         <Meta story={story} now={now} />
-        <h2 className="mt-2 font-serif text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">
+        <h2 className="mt-2 text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">
           <TitleLink story={story} className="" />
         </h2>
         {story.summary ? <p className="mt-3 max-w-[65ch] text-ink-2">{story.summary}</p> : null}
@@ -68,7 +68,7 @@ export function StoryCard({ story, now }: { story: Story; now: Date }) {
     <article className="flex flex-col card p-4">
       {story.imageUrl ? <StoryImage src={story.imageUrl} className="mb-4 aspect-[16/9]" /> : null}
       <Meta story={story} now={now} />
-      <h2 className="mt-1.5 font-serif text-xl leading-snug font-medium text-ink">
+      <h2 className="mt-1.5 text-xl leading-snug font-medium text-ink">
         <TitleLink story={story} className="" />
       </h2>
       {story.summary ? <p className="mt-2 line-clamp-3 text-sm text-ink-2">{story.summary}</p> : null}

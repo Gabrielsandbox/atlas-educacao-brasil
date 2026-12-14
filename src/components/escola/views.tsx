@@ -144,7 +144,7 @@ export function LugarView({ school }: { school: School }) {
               <li key={action.title} className="flex gap-4 card p-5">
                 <Rank n={index + 1} />
                 <div className="min-w-0">
-                  <h3 className="font-serif text-xl leading-snug font-medium text-ink">{action.title}</h3>
+                  <h3 className="text-xl leading-snug font-medium text-ink">{action.title}</h3>
                   <p className="mt-2 text-ink">{action.move}</p>
                   <p className="mt-2 text-ink-2">{action.why}</p>
                   <Source>{action.source}</Source>
@@ -198,7 +198,7 @@ export function AcoesView({ school }: { school: School }) {
       {lead ? (
         <article className="card p-6">
           <p className="text-sm font-semibold text-brand-strong">A primeira</p>
-          <h2 className="mt-1 font-serif text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">{lead.title}</h2>
+          <h2 className="mt-1 text-[1.75rem] leading-[1.15] font-medium text-ink text-balance">{lead.title}</h2>
           <ActionBody action={lead} />
         </article>
       ) : (
@@ -213,7 +213,7 @@ export function AcoesView({ school }: { school: School }) {
             <li key={action.id} className="flex gap-4 card p-5">
               <Rank n={index + 2} />
               <div className="min-w-0">
-                <h2 className="font-serif text-xl leading-snug font-medium text-ink">{action.title}</h2>
+                <h2 className="text-xl leading-snug font-medium text-ink">{action.title}</h2>
                 <ActionBody action={action} />
               </div>
             </li>
@@ -241,12 +241,12 @@ export function MarketingView({ school }: { school: School }) {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-6">
           <Panel title="Para quem">
-            <p className="font-serif text-2xl leading-snug font-medium text-ink text-balance">{plan.audience}</p>
+            <p className="text-2xl leading-snug font-medium text-ink text-balance">{plan.audience}</p>
             <p className="mt-3 text-ink-2">{plan.audienceWhy}</p>
           </Panel>
 
           <Panel title="A frase">
-            <p className="font-serif text-2xl leading-snug font-medium text-ink text-balance">{plan.say}</p>
+            <p className="text-2xl leading-snug font-medium text-ink text-balance">{plan.say}</p>
             <Ask className="mt-3" q={`Quero anunciar assim: ${plan.say} Isso fecha com o censo da minha cidade?`}>
               Levar ao assistente
             </Ask>
@@ -270,7 +270,7 @@ export function MarketingView({ school }: { school: School }) {
 
         <div className="flex flex-col gap-6">
           <Panel title="A verba">
-            <p className="font-serif text-xl leading-snug font-medium text-ink">{plan.spend}</p>
+            <p className="text-xl leading-snug font-medium text-ink">{plan.spend}</p>
             <p className="mt-2 text-ink-2">{plan.spendWhy}</p>
           </Panel>
 
@@ -344,7 +344,7 @@ export function FerramentasView({ school, categoria }: { school: School; categor
           {tools.map((tool) => (
             <li key={tool.id} className="flex flex-col card p-5">
               <p className="text-sm font-medium text-brand-strong">{tool.category}</p>
-              <h2 className="mt-1 font-serif text-xl leading-snug font-medium text-ink">{tool.name}</h2>
+              <h2 className="mt-1 text-xl leading-snug font-medium text-ink">{tool.name}</h2>
               <p className="mt-2 text-ink">{tool.forThis}</p>
               <dl className="mt-3 flex flex-col gap-2 text-sm">
                 <div>

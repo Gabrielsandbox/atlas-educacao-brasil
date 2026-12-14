@@ -32,7 +32,7 @@ export function ChartCard({ title, description, legend, table, footnote, classNa
           </h2>
           {description ? <p className="mt-0.5 text-sm text-ink-2">{description}</p> : null}
         </div>
-        <div role="group" aria-label="Como ver os dados" className="flex rounded-control bg-sunken p-0.5 text-sm">
+        <div role="group" aria-label="Como ver os dados" className="flex rounded-control bg-well p-0.5 text-sm">
           {(["chart", "table"] as const).map((option) => (
             <button
               key={option}
@@ -41,7 +41,7 @@ export function ChartCard({ title, description, legend, table, footnote, classNa
               onClick={() => setView(option)}
               className={cn(
                 "h-8 rounded-md px-3 font-medium transition-colors pointer-coarse:h-9",
-                view === option ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
+                view === option ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
               )}
             >
               {option === "chart" ? "Gráfico" : "Tabela"}

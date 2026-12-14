@@ -49,7 +49,7 @@ export function ThreadList({ threads }: { threads: Row[] }) {
                   type="button"
                   disabled={pending}
                   onClick={() => remove(row.id)}
-                  className="h-9 rounded-control bg-danger px-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="h-9 rounded-control bg-danger-solid px-3 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   Apagar conversa
                 </button>

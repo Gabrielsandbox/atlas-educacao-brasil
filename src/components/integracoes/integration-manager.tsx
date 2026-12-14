@@ -23,7 +23,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       }}
       className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-sm font-medium text-ink-2 hover:text-ink"
     >
-      {copied ? <Check aria-hidden className="size-4 text-brand" /> : <Copy aria-hidden className="size-4" />}
+      {copied ? <Check aria-hidden className="size-4 text-brand-strong" /> : <Copy aria-hidden className="size-4" />}
       {copied ? "Copiado" : label}
     </button>
   );

@@ -40,7 +40,7 @@ export async function Territorio({ ordem, q }: Props) {
   return (
     <>
       <PageHeader title="Território" headline="Onde está a matrícula e como cada estado se sai no IDEB.">
-        <nav aria-label="Ordenar por" className="flex rounded-control bg-sunken p-0.5 text-sm">
+        <nav aria-label="Ordenar por" className="flex rounded-control bg-well p-0.5 text-sm">
           {[
             { href: "/mercado/territorio", label: "Matrículas", active: !sortByIdeb },
             { href: "/mercado/territorio?ordem=ideb", label: "IDEB", active: sortByIdeb },
@@ -52,7 +52,7 @@ export async function Territorio({ ordem, q }: Props) {
               aria-current={option.active ? "true" : undefined}
               className={cn(
                 "flex h-8 items-center rounded-md px-3 font-medium transition-colors",
-                option.active ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:text-ink",
+                option.active ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
               )}
             >
               {option.label}

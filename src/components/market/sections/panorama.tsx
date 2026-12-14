@@ -16,7 +16,7 @@ function Heading({ headline }: { headline?: string }) {
   return (
     <header className="mb-6">
       <h2 className="text-sm font-semibold text-brand-strong">Mercado</h2>
-      {headline ? <p className="mt-1 max-w-3xl font-serif text-[2rem] leading-[1.15] font-medium text-ink text-balance">{headline}</p> : null}
+      {headline ? <p className="mt-1 max-w-3xl text-[2rem] leading-[1.15] font-medium text-ink text-balance">{headline}</p> : null}
     </header>
   );
 }

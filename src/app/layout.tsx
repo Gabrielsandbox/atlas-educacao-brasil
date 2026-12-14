@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Schibsted_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import "./globals.css";
 
-const grotesk = Schibsted_Grotesk({ variable: "--font-grotesk", subsets: ["latin"] });
-const news = Newsreader({ variable: "--font-news", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 const NAME = "matricula.tech";
 const DESCRIPTION =
@@ -21,12 +20,12 @@ export const metadata: Metadata = {
 
 const SIDEBAR_SCRIPT = `try{if(localStorage.getItem("sidebar")==="rail")document.documentElement.dataset.sidebar="rail"}catch(e){}`;
 
-export const viewport: Viewport = { themeColor: "#0d3a32" };
+export const viewport: Viewport = { themeColor: "#15171b" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // O script abaixo põe data-sidebar no <html> antes da hidratação; por isso o aviso é suprimido só neste elemento.
-    <html lang="pt-BR" className={`${grotesk.variable} ${news.variable} h-full`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`${inter.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full">
         {/* Repõe o menu recolhido antes da primeira pintura, para a tela não piscar aberta. */}
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
