@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #061019;
+  --color-surface: #0c1824;
+  --color-raised: #122232;
+  --color-fg: #e7f2f6;
+  --color-muted: #8aa0b0;
+  --color-faint: #5c7384;
+  --color-accent: #1fa9d8;
+  --color-accent-deep: #007baf;
+  --color-line: #1c3344;
+  --color-positive: #8fbfa8;
+  --color-negative: #d9897c;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+    transition: border-color 160ms ease-out;
+  }
+
+  :where(button, [role="button"]):not(:disabled) {
+    transition:
+      color 160ms ease-out,
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      scale 150ms ease-out,
+      opacity 160ms ease-out;
+  }
+
+  :where(button, [role="button"]):not(:disabled):active {
+    scale: 0.96;
+  }
+
+  a {
+    transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out, scale 150ms ease-out;
+  }
+
+  a:active {
+    scale: 0.96;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    color: var(--color-fg);
+  }
+}
+
+.field-dots {
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle, var(--color-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.enter {
+  animation: enter 320ms ease-out both;
+}
+
+.delay-1 {
+  animation-delay: 70ms;
+}
+
+.delay-2 {
+  animation-delay: 140ms;
+}
+
+.delay-3 {
+  animation-delay: 210ms;
+}
+
+.enter-fade {
+  animation: fade 280ms ease-out both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
