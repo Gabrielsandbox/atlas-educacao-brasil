@@ -17,7 +17,7 @@ type Props = {
 };
 
 /**
- * Campo de cidade com sugestões dos 5.570 municípios do IBGE. Toda a leitura
+ * Campo de cidade com sugestões dos 5.571 municípios do IBGE. Toda a leitura
  * depende de a cidade bater com a base, então o campo ajuda a acertar o nome.
  */
 export function CityField({ defaultValue, uf, onPick }: Props) {

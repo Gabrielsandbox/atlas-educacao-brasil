@@ -7,7 +7,7 @@ O produto se chamava Atlas Educação. O repositório, o projeto na Vercel e alg
 Sete funções, todas saindo da mesma ficha:
 
 - **Assistente**: analista com memória do que você conta sobre a escola. Usa o Claude pela API da Anthropic, consulta os dados da escola, o censo e o feed no meio da resposta, e aceita pergunta ditada por voz.
-- **Lugar**: pessoas na idade e matrículas, na cidade e no estado.
+- **Lugar**: pessoas na idade e matrículas, na cidade e no estado; os concorrentes ao redor da escola, um a um (Censo Escolar 2025); os nascimentos que formam as próximas turmas de entrada; e a alta das mensalidades por etapa (IPCA).
 - **Ações**: o que fazer neste ano, em ordem, com o número que sustenta cada passo.
 - **Marketing**: para quem anunciar, o que dizer, onde e com quanta verba.
 - **Ferramentas**: o que usar no atendimento e no comercial, pelo tamanho da operação.

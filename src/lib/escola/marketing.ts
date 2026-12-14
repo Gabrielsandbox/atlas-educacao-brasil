@@ -118,7 +118,7 @@ export function marketingPlan(profile: Profile, municipio: Municipio | null, mem
     spendWhy = `Ocupação informada de ${occupancy.toLocaleString("pt-BR")}%. A básica encolheu no país. O anúncio cobre a cadeira que falta, não cria demanda.`;
   }
 
-  const source = municipio ? `${cite.censoSerie} · ${cite.censo2024}` : cite.censoSerie;
+  const source = municipio ? `${cite.censoSerie} · ${cite.censoMun}` : cite.censoSerie;
 
   return {
     audience,

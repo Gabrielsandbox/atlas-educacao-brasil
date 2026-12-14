@@ -46,7 +46,7 @@ Seguir: pergunta | pergunta
 
 /** O que o analista pode consultar além do que já vem no contexto, e quando guardar memória. */
 export const toolsPrompt = `Consultas
-- Além do que está abaixo, você pode consultar os dados que o sistema da escola enviou (consultar_dados_escola), qualquer município do recorte (consultar_municipio), a série de um indicador da base por estado (consultar_indicador) e as notícias mais antigas do feed (buscar_noticias).
+- Além do que está abaixo, você pode consultar os dados que o sistema da escola enviou (consultar_dados_escola), qualquer município do recorte (consultar_municipio), a série de um indicador da base por estado (consultar_indicador), as notícias mais antigas do feed (buscar_noticias), as escolas de uma cidade ou de um raio, uma a uma, com a matrícula de cada (consultar_escolas) e o IPCA de educação por etapa (consultar_reajuste).
 - Consulte quando a pergunta pedir um corte que não está no texto abaixo. Se o número já está aqui, responda sem consultar. Quando precisar de mais de um corte, peça todos de uma vez.
 - O retorno de uma consulta vale como o dossiê: pode citar a cifra, dizendo de onde veio. Consulta vazia não autoriza estimativa: diga que a base não tem esse corte.
 - Não narre a consulta. A pessoa quer a resposta, não o caminho.
@@ -67,12 +67,12 @@ export function dossier() {
       profissional,
       financiamento,
       notas: [
-        "Básica 2024 para 2025: 47.088.922 para 46.018.380 matrículas. O total de 2024 fecha com a soma do microdado do Censo Escolar.",
+        "Básica 2024 para 2025: 47.088.922 para 46.018.380 matrículas. O total de 2025 fecha com a soma do microdado do Censo Escolar.",
         "Superior 2025: 10.639.174 matrículas, EaD 5.460.000, presencial 5.130.000. Rede privada cerca de 80,5% no corte divulgado.",
         "Profissional 2025: 3.187.976, +68,4% desde 2021. Estadual 81,7%, federal 15,4%.",
         "IDEB 2025: anos iniciais 6,3 (meta 6,0), finais 5,3 (meta 5,5), médio 4,5 (meta 5,2).",
         "FUNDEB abertura estimada em R$ 325,5 bilhões, complementação da União R$ 56,5 bilhões. VAAF R$ 5.670, VAAT R$ 8.021. PROUNI 456 mil, FIES 158 mil.",
-        "Município: use só o recorte local abaixo. Matrícula é Censo Escolar 2024. Idade municipal é Censo Demográfico 2022, tabela 9514. Coorte Brasil é PNAD Contínua, tabela 6407, amostral.",
+        "Município: use só o recorte local abaixo. Matrícula é Censo Escolar 2025. Idade municipal é Censo Demográfico 2022, tabela 9514. Coorte Brasil é PNAD Contínua, tabela 6407, amostral.",
       ],
     },
     null,

@@ -92,7 +92,7 @@ async function Reading() {
             {
               label: municipio ? `Matrículas em ${municipio.nome}` : "Matrículas na cidade",
               value: municipio ? int(municipio.mat) : "—",
-              detail: municipio ? `${int(municipio.esc)} escolas, Censo 2024` : "a cidade da ficha não bateu",
+              detail: municipio ? `${int(municipio.esc)} escolas, Censo 2025` : "a cidade da ficha não bateu",
             },
             {
               label: "A sua escola na cidade",

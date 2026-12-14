@@ -104,7 +104,7 @@ function ProductPreview() {
         </div>
       </div>
       <figcaption className="mx-auto mt-4 max-w-3xl text-center text-sm text-ink-3">
-        Exemplo: a leitura de uma escola de ensino fundamental em Caruaru (PE). A ficha é fictícia; os números da cidade são do Censo Escolar 2024 e do Censo Demográfico 2022.
+        Exemplo: a leitura de uma escola de ensino fundamental em Caruaru (PE). A ficha é fictícia; os números da cidade são do Censo Escolar 2025 e do Censo Demográfico 2022.
       </figcaption>
     </figure>
   );
@@ -114,8 +114,8 @@ export default function LandingPage() {
   const states = ufTotals();
   const enrollment = states.reduce((sum, state) => sum + state.mat, 0);
   const coverage = [
-    { value: "5.570", label: "municípios com matrícula e idade" },
-    { value: formatMillions(enrollment), label: "matrículas no Censo Escolar 2024" },
+    { value: "5.571", label: "municípios com matrícula e idade" },
+    { value: formatMillions(enrollment), label: "matrículas no Censo Escolar 2025" },
     { value: `${seriesBasica[0].ano}–${seriesBasica[seriesBasica.length - 1].ano}`, label: "série nacional da educação básica" },
     { value: String(states.length), label: "estados, com rede e tempo integral" },
   ];

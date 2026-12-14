@@ -19,7 +19,10 @@ insert into public.data_sources (slug, name, publisher, segment, kind, url, cove
   ('pnad-continua', 'PNAD Contínua: educação', 'IBGE', 'Demografia', 'Pesquisa', 'https://sidra.ibge.gov.br/', 'Contínua', 'Tabelas', 'Trimestral', 'Frequência escolar e escolaridade.'),
   ('anuario-tpe', 'Anuário Brasileiro da Educação Básica', 'Todos Pela Educação', 'Educação básica', 'Compilação', 'https://anuario.todospelaeducacao.org.br/', 'Edições recentes', 'Web e PDF', 'Anual', 'Referência complementar.'),
   ('mapa-semesp', 'Mapa do Ensino Superior', 'Semesp', 'Mercado privado', 'Análise', 'https://www.semesp.org.br/mapa/', 'Anual', 'PDF e web', 'Anual', 'Concentração de mercado e análises.'),
-  ('numeros-abmes', 'Números do Ensino Superior Privado', 'ABMES', 'Mercado privado', 'Análise', 'https://abmes.org.br/', 'Anual', 'PDF', 'Anual', 'Complementar ao Censo.')
+  ('numeros-abmes', 'Números do Ensino Superior Privado', 'ABMES', 'Mercado privado', 'Análise', 'https://abmes.org.br/', 'Anual', 'PDF', 'Anual', 'Complementar ao Censo.'),
+  ('catalogo-escolas', 'Catálogo de Escolas', 'INEP', 'Educação básica', 'Cadastro', 'https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/inep-data/catalogo-de-escolas', '2025', 'CSV (exportação por região)', 'Anual', 'Endereço, telefone e coordenadas das escolas. É de onde vem a localização usada nos concorrentes.'),
+  ('registro-civil', 'Estatísticas do Registro Civil: nascidos vivos', 'IBGE', 'Demografia', 'Registro administrativo', 'https://sidra.ibge.gov.br/tabela/2612', '2003–2025', 'API e tabelas', 'Anual', 'Nascidos vivos por município de residência da mãe. Mostra o tamanho das turmas de entrada dos próximos anos.'),
+  ('ipca-educacao', 'IPCA: educação', 'IBGE', 'Preços', 'Índice de preços', 'https://sidra.ibge.gov.br/tabela/7060', '2020–2026', 'API e tabelas', 'Mensal', 'Variação das mensalidades por etapa, no Brasil e em 16 áreas pesquisadas.')
 on conflict (slug) do update set name = excluded.name, publisher = excluded.publisher, segment = excluded.segment, kind = excluded.kind, url = excluded.url, coverage = excluded.coverage, format = excluded.format, update_frequency = excluded.update_frequency, notes = excluded.notes;
 
 insert into public.feed_sources (slug, name, feed_url, site_url) values

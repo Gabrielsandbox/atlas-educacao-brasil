@@ -126,7 +126,7 @@ export function localCut(city: string, uf: string) {
     estado,
     coorteBrasil: coorteBrasil(),
     fontes: {
-      matricula: "INEP, microdados do Censo Escolar 2024, soma de QT_MAT_BAS por município. Arquivo atualizado em 08/07/2026. O total nacional fecha em 47.088.922.",
+      matricula: "INEP, microdados do Censo Escolar 2025, soma de QT_MAT_BAS por município. Arquivo atualizado em 31/07/2026. O total nacional fecha em 46.018.380.",
       idadeMunicipal: "IBGE, Censo Demográfico 2022, tabela 9514. 0 a 4, 5 a 9, 10 a 14 e 15 a 17 anos.",
       idadeBrasil: "IBGE, PNAD Contínua anual, tabela 6407, atualizada em 20/04/2026. Pesquisa amostral, em pessoas.",
     },

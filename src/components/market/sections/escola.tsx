@@ -48,7 +48,7 @@ export async function Escola() {
             />
           </div>
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <Panel title="Matrícula por etapa" footnote={cite.censo2024}>
+            <Panel title="Matrícula por etapa" footnote={cite.censoMun}>
               <dl className="divide-y divide-line">
                 {[
                   { label: "Educação infantil", value: municipio.inf },

@@ -13,6 +13,7 @@ import { cite } from "@/lib/escola/fontes";
 import { reading, type Band } from "@/lib/escola/lugar";
 
 import { Ask } from "./ask";
+import { LugarTabs } from "./lugar-tabs";
 
 const linkClass = "font-medium text-brand-strong underline-offset-4 hover:underline";
 
@@ -88,8 +89,9 @@ export function LugarView({ school }: { school: School }) {
   return (
     <>
       <PageHeader title="Lugar" headline={`${place.cityLabel}${place.uf ? `, ${place.stateName}` : ""}`} />
+      <LugarTabs />
       <Lede>
-        Censo Escolar de 2024 e idade do Censo Demográfico de 2022, da cidade e do estado que estão na ficha. A ação sai dessa conta, não da média do Brasil.
+        Censo Escolar de 2025 e idade do Censo Demográfico de 2022, da cidade e do estado que estão na ficha. A ação sai dessa conta, não da média do Brasil.
       </Lede>
       {!place.municipio ? (
         <FixProfile>
@@ -99,7 +101,7 @@ export function LugarView({ school }: { school: School }) {
 
       <Panel
         title="Idade e matrícula"
-        footnote={`${cite.censo2024}. ${cite.ibgeMun}. O fundamental oficial é de 6 a 14 anos; a faixa de 5 a 14 inclui um ano a mais. Matrícula acima da idade não é sobra de vaga.`}
+        footnote={`${cite.censoMun}. ${cite.ibgeMun}. O fundamental oficial é de 6 a 14 anos; a faixa de 5 a 14 inclui um ano a mais. Matrícula acima da idade não é sobra de vaga.`}
       >
         <div className="divide-y divide-line">
           {place.stateBands.map((band) => {

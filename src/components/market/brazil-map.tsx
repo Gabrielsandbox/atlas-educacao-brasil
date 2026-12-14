@@ -176,7 +176,7 @@ export function BrazilMap({ rows, initial }: Props) {
           <h3 className="font-serif text-2xl leading-tight font-medium text-ink">{shown.nome}</h3>
 
           <p className="mt-4 text-[1.75rem] leading-none font-semibold text-ink">{formatNumber(shown.mat)}</p>
-          <p className="mt-1 text-sm text-ink-2">matrículas na educação básica em 2024</p>
+          <p className="mt-1 text-sm text-ink-2">matrículas na educação básica em 2025</p>
 
           <ul className="mt-5 flex flex-col gap-2.5">
             {stages.map((stage) => (

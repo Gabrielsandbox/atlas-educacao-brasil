@@ -112,14 +112,14 @@ export function placeReading(profile: Profile): PlaceReading {
   const stateOpen = loosest(stateBands);
   const gaps = stateOpen ? gapsFor(uf, stateOpen.id, municipio?.id) : [];
   const actions: PlaceAction[] = [];
-  const source = `${cite.censo2024} · ${cite.ibgeMun}`;
+  const source = `${cite.censoMun} · ${cite.ibgeMun}`;
 
   if (municipio && cityOpen) {
     const left = cityOpen.age - cityOpen.enrolled;
     actions.push({
       title: `Em ${municipio.nome}, a folga é ${cityOpen.stage.toLowerCase()}`,
       move: `Se for abrir oferta, abra ${cityOpen.stage.toLowerCase()} aqui. As outras idades do município já estão mais perto da matrícula.`,
-      why: `${int(cityOpen.age)} pessoas de ${cityOpen.ageLabel} e ${int(cityOpen.enrolled)} matrículas. A diferença é ${int(left)}. A idade é 2022. A matrícula é 2024. Não é taxa de atendimento.`,
+      why: `${int(cityOpen.age)} pessoas de ${cityOpen.ageLabel} e ${int(cityOpen.enrolled)} matrículas. A diferença é ${int(left)}. A idade é 2022. A matrícula é 2025. Não é taxa de atendimento.`,
       source,
     });
   } else if (municipio) {
@@ -154,7 +154,7 @@ export function placeReading(profile: Profile): PlaceReading {
         title: `${municipio.nome} é mais pública que ${stateName}`,
         move: "Não copie o preço da média do estado. Na sua cidade a rede privada pesa menos.",
         why: `Privada em ${municipio.nome}: ${int(municipio.priv)} de ${int(municipio.mat)} matrículas. No estado: ${int(estado.priv)} de ${int(estado.mat)}.`,
-        source: cite.censo2024,
+        source: cite.censoMun,
       });
     }
   }

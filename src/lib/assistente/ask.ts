@@ -8,6 +8,7 @@ import { TOOLS, TOOL_LABEL, runTool, type ToolContext } from "@/lib/assistente/t
 import { limitMessage, toUsageSummary, type UsageSummary } from "@/lib/assistente/usage";
 import { getStories } from "@/lib/data/feed";
 import { getSchoolData } from "@/lib/data/integrations";
+import { getSchoolCode } from "@/lib/data/lugar";
 import { buildSchool, getMemory, getProfile, getThread } from "@/lib/data/school";
 import { actionsBrief } from "@/lib/escola/acoes";
 import { dossier, ownerPrompt, toolsPrompt } from "@/lib/escola/agent.prompt";
@@ -116,6 +117,9 @@ export async function askAtlas(supabase: Supabase, userId: string, threadId: str
     if (profile) {
       const reading = buildSchool(profile, previous);
       school = institutionBrief(profile);
+      // Com a escola ligada ao censo, o modelo pode pedir quem está no raio dela.
+      const codigo = await getSchoolCode().catch(() => null);
+      if (codigo) school += `\nEscola no Censo Escolar: código INEP ${codigo}. Use-o em consultar_escolas (perto_de) para ver quem está perto.`;
       place = JSON.stringify(localCut(profile.city, profile.state));
       leitura = placeBrief(profile);
       actions = actionsBrief(reading.actions);

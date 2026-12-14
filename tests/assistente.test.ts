@@ -122,8 +122,8 @@ describe("consultas do analista", () => {
     const result = await runTool("consultar_municipio", { cidade: "sao paulo", uf: "sp" }, context());
     const row = JSON.parse(result.content);
     expect(row).toMatchObject({ municipio: "São Paulo", uf: "SP" });
-    expect(row.matriculas_basica_2024.total).toBeGreaterThan(1_000_000);
-    expect(row.fontes).toContain("Censo Escolar 2024");
+    expect(row.matriculas_basica_2025.total).toBeGreaterThan(1_000_000);
+    expect(row.fontes).toContain("Censo Escolar 2025");
   });
 
   it("pede a UF quando o nome existe em mais de um estado, e não inventa cidade", async () => {
@@ -131,5 +131,54 @@ describe("consultas do analista", () => {
     expect(many.opcoes.length).toBeGreaterThan(1);
     const none = JSON.parse((await runTool("consultar_municipio", { cidade: "Cidade Que Não Existe" }, context())).content);
     expect(none).toMatchObject({ encontrados: 0 });
+  });
+});
+
+describe("consultas de escolas e de reajuste", () => {
+  const context = (): ToolContext => ({ supabase: {} as ToolContext["supabase"], memory: { facts: [], priorities: [], openQuestions: [], turns: 0 }, dirty: false });
+
+  it("lista as escolas de uma cidade, das maiores para as menores na etapa", async () => {
+    const result = await runTool("consultar_escolas", { cidade: "Caruaru", uf: "pe", etapa: "medio", rede: "privada" }, context());
+    const data = JSON.parse(result.content);
+    expect(result.isError).toBeUndefined();
+    expect(data).toMatchObject({ municipio: "Caruaru", uf: "PE", ano: 2025, etapa: "médio" });
+    expect(data.escolas.length).toBeGreaterThan(0);
+    expect(data.escolas.length).toBeLessThanOrEqual(20);
+    expect(data.escolas.every((row: { rede: string }) => row.rede.startsWith("Privada"))).toBe(true);
+    const alunos = data.escolas.map((row: { alunos_na_etapa: number }) => row.alunos_na_etapa);
+    expect(alunos).toEqual([...alunos].sort((a, b) => b - a));
+  });
+
+  it("no raio, devolve as mais próximas com a distância", async () => {
+    const todas = JSON.parse((await runTool("consultar_escolas", { cidade: "Caruaru", uf: "PE" }, context())).content);
+    const centro = todas.escolas[0].codigo_inep;
+    const result = await runTool("consultar_escolas", { cidade: "Caruaru", uf: "PE", perto_de: centro, raio_km: 3 }, context());
+    const data = JSON.parse(result.content);
+    if (data.encontradas > 0) {
+      const km = data.escolas.map((row: { km: number }) => row.km);
+      expect(km).toEqual([...km].sort((a, b) => a - b));
+      expect(Math.max(...km)).toBeLessThanOrEqual(3);
+      expect(data.escolas.some((row: { codigo_inep: number }) => row.codigo_inep === centro)).toBe(false);
+    } else {
+      expect(data.aviso).toBeTruthy();
+    }
+  });
+
+  it("recusa código e cidade que não existem, sem estimar", async () => {
+    expect(JSON.parse((await runTool("consultar_escolas", { cidade: "Cidade Que Não Existe", uf: "PE" }, context())).content).encontradas).toBe(0);
+    expect(JSON.parse((await runTool("consultar_escolas", { cidade: "Caruaru", uf: "PE", perto_de: "99999999" }, context())).content).encontradas).toBe(0);
+    expect((await runTool("consultar_escolas", { cidade: "Caruaru", uf: "PE", perto_de: "123" }, context())).isError).toBe(true);
+  });
+
+  it("traz o IPCA de educação da área do estado", async () => {
+    const data = JSON.parse((await runTool("consultar_reajuste", { uf: "pe" }, context())).content);
+    expect(data.area).toBe("Região metropolitana de Recife");
+    expect(data.mensalidade.map((row: { etapa: string }) => row.etapa)).toContain("Ensino médio");
+    expect(data.inflacao_geral_12_meses_pct).toEqual(expect.any(Number));
+  });
+
+  it("o município traz os nascidos vivos por ano", async () => {
+    const data = JSON.parse((await runTool("consultar_municipio", { cidade: "Caruaru", uf: "PE" }, context())).content);
+    expect(Object.keys(data.nascidos_vivos_por_ano)).toContain("2025");
   });
 });

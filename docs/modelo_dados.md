@@ -35,7 +35,7 @@ Cada observação carrega um `status`:
 - **plan_intents**: plano escolhido, à espera de um provedor de pagamento.
 - **saved_stories**: assuntos que o usuário guardou. O nome de exibição fica nos metadados do Supabase Auth.
 
-O recorte municipal (5.570 municípios, Censo Escolar 2024 e Censo Demográfico 2022) ainda não está no banco: é o arquivo `src/data/territorio.json`, lido só no servidor.
+O recorte municipal (5.571 municípios, Censo Escolar 2025 e Censo Demográfico 2022) ainda não está no banco: é o arquivo `src/data/territorio.json`, lido só no servidor.
 
 ## Dados da instituição (integrações)
 
@@ -59,3 +59,16 @@ Todas as tabelas têm RLS. O papel `anon` não lê nada. Usuários autenticados 
 
 - Indicadores: `data/curated/atlas.json` → pipeline → banco. Os dados do INEP saem uma vez por ano.
 - Feed: a cada 20 minutos, pelo pg_cron.
+
+## Arquivos gerados pelo pipeline
+
+Além do banco, o app lê quatro conjuntos de `src/data/`, todos gerados por `pipeline/atlas_pipeline` e nunca editados à mão:
+
+| Arquivo | Conteúdo | Fonte | Comando |
+|---|---|---|---|
+| `escolas/<UF>.json` e `escolas/index.json` | Uma linha por escola com matrícula: código INEP, nome, município, rede, matrícula por etapa, tempo integral, latitude e longitude | INEP, microdados do Censo Escolar 2025 (Tabela_Matricula) e Catálogo de Escolas | `escolas` |
+| `territorio.json` | Soma das escolas por município, com a população do Censo Demográfico 2022 | os mesmos, mais IBGE tabela 9514 | `escolas` |
+| `nascimentos.json` | Nascidos vivos por município e ano, de 2015 a 2025 | IBGE, Registro Civil, tabela 2612 | `ibge` |
+| `ipca-educacao.json` | Variação mensal e em 12 meses das mensalidades por etapa, no Brasil e em 16 áreas | IBGE, IPCA, tabela 7060 | `ibge` |
+
+A ficha da instituição ganhou a coluna opcional `inep_code`, que liga a conta à escola no Censo Escolar.

@@ -29,7 +29,7 @@ export async function StateMap() {
           formatPercent(row.integralShare),
         ]),
       }}
-      footnote="INEP, microdados do Censo Escolar 2024, somados por município. População: IBGE, Censo Demográfico 2022. Malha dos estados: IBGE."
+      footnote="INEP, microdados do Censo Escolar 2025, somados por município. População: IBGE, Censo Demográfico 2022. Malha dos estados: IBGE."
     >
       <BrazilMap rows={rows} initial={profile?.state ?? "SP"} />
     </ChartCard>

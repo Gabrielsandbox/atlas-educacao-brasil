@@ -3,7 +3,11 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import { nascimentosDe, nascimentosFonte } from "@/lib/escola/chegada";
+import { alunos, buscarEscolas, distanciaKm, ehPrivada, etapasLabel, redeLabel, type Escola, type EtapaId } from "@/lib/escola/concorrencia";
+import { escolasDaUf, escolasMeta } from "@/lib/escola/escolas";
 import { normalizeMemory, type UserMemory } from "@/lib/escola/memory";
+import { ipcaFonte, reajuste } from "@/lib/escola/reajuste";
 import { findMunicipio, searchMunicipios, type Municipio } from "@/lib/escola/territorio";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -53,7 +57,7 @@ Os dados não têm nome, documento nem contato: não existe consulta por pessoa.
   {
     name: "consultar_municipio",
     description:
-      "Matrícula da educação básica por etapa e por rede (Censo Escolar 2024) e população por faixa de idade (Censo Demográfico 2022) de um município brasileiro. Use para comparar a cidade da escola com uma vizinha, ou quando a pessoa citar outra cidade. A cidade da ficha já está no recorte local: não consulte de novo. Se o nome existir em mais de um estado e a UF não vier, devolve as opções.",
+      "Matrícula da educação básica por etapa e por rede (Censo Escolar 2025) e população por faixa de idade (Censo Demográfico 2022) de um município brasileiro. Use para comparar a cidade da escola com uma vizinha, ou quando a pessoa citar outra cidade. Traz também os nascidos vivos por ano (Registro Civil), que mostram o tamanho das turmas de entrada dos próximos anos. A matrícula e a idade da cidade da ficha já estão no recorte local: para ela, consulte só quando precisar dos nascimentos. Se o nome existir em mais de um estado e a UF não vier, devolve as opções.",
     eager_input_streaming: true,
     input_schema: {
       type: "object",
@@ -110,6 +114,36 @@ Exemplo de dossiê: fatos ["420 alunos no fundamental", "Mensalidade de R$ 980",
       required: ["fatos", "prioridades", "decisoes_abertas"],
     },
   },
+  {
+    name: "consultar_escolas",
+    description:
+      "Escolas de um município no Censo Escolar, uma a uma, com a rede e a matrícula por etapa. Use para saber quem são os concorrentes, quantos alunos uma escola tem ou para achar uma escola pelo nome. Com perto_de (código INEP de uma escola que o INEP localiza) devolve as escolas dentro do raio, com a distância em linha reta, mesmo de cidades vizinhas do estado. Devolve até 20: as mais próximas quando há raio, as maiores nos outros casos. Cobre educação básica e profissional; faculdade não está no Censo Escolar.",
+    eager_input_streaming: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        cidade: { ...text, description: "Nome do município, com ou sem acento." },
+        uf: { ...text, description: "Sigla do estado, por exemplo PE." },
+        etapa: { ...text, enum: ["infantil", "fundamental", "medio", "ept"], description: "Só escolas com matrícula nesta etapa; a ordem passa a ser pela matrícula dela." },
+        rede: { ...text, enum: ["privada", "publica"] },
+        nome: { ...text, description: "Parte do nome da escola no cadastro do INEP." },
+        perto_de: { ...text, description: "Código INEP (8 dígitos) da escola que fica no centro do raio." },
+        raio_km: { type: "number", description: "Raio em km, de 0,5 a 20. Padrão 2." },
+      },
+      required: ["cidade", "uf"],
+    },
+  },
+  {
+    name: "consultar_reajuste",
+    description:
+      "IPCA de educação do IBGE: quanto a mensalidade subiu em 12 meses em cada etapa (creche, pré-escola, fundamental, médio, técnico, superior, pós) e no último fevereiro, mês dos reajustes, na área pesquisada do estado e no Brasil, com a inflação geral ao lado. Use quando a pessoa falar de reajuste, preço de mensalidade ou inflação.",
+    eager_input_streaming: true,
+    input_schema: {
+      type: "object",
+      properties: { uf: { ...text, description: "Sigla do estado da escola, por exemplo SP." } },
+      required: ["uf"],
+    },
+  },
 ];
 
 /** O que a pessoa lê enquanto a consulta roda. */
@@ -119,6 +153,8 @@ export const TOOL_LABEL: Record<string, string> = {
   consultar_indicador: "Abrindo a série do indicador",
   buscar_noticias: "Buscando nas notícias",
   guardar_memoria: "Guardando no dossiê",
+  consultar_escolas: "Olhando as escolas da região",
+  consultar_reajuste: "Abrindo o IPCA de educação",
 };
 
 // Com eager_input_streaming a API não confere a entrada contra o esquema: quem
@@ -138,6 +174,16 @@ const inputs = {
     prioridades: z.array(z.string()).default([]),
     decisoes_abertas: z.array(z.string()).default([]),
   }),
+  consultar_escolas: z.object({
+    cidade: short.min(2),
+    uf: short.min(2),
+    etapa: z.enum(["infantil", "fundamental", "medio", "ept"]).optional(),
+    rede: z.enum(["privada", "publica"]).optional(),
+    nome: short.optional(),
+    perto_de: z.union([z.string(), z.number()]).transform(String).pipe(z.string().regex(/^\d{8}$/)).optional(),
+    raio_km: z.coerce.number().min(0.5).max(20).default(2),
+  }),
+  consultar_reajuste: z.object({ uf: short.min(2) }),
 };
 
 export type ToolName = keyof typeof inputs;
@@ -163,17 +209,32 @@ function municipio(row: Municipio) {
   return {
     municipio: row.nome,
     uf: row.uf,
-    matriculas_basica_2024: { total: row.mat, infantil: row.inf, fundamental: row.fund, medio: row.med, profissional: row.prof, eja: row.eja },
+    matriculas_basica_2025: { total: row.mat, infantil: row.inf, fundamental: row.fund, medio: row.med, profissional: row.prof, eja: row.eja },
     rede_publica: row.pub,
     rede_privada: row.priv,
     tempo_integral: row.integral,
     escolas: row.esc,
     populacao_2022: { de_0_a_4: row.p04, de_5_a_9: row.p59, de_10_a_14: row.p1014, de_15_a_17: row.p1517 },
+    nascidos_vivos_por_ano: Object.fromEntries(nascimentosDe(row.id).map((ponto) => [ponto.ano, ponto.nascidos])),
+  };
+}
+
+const ESCOLAS_MAX = 20;
+
+function escola(row: Escola, etapa: EtapaId | undefined, km: number | null) {
+  const porEtapa = { creche: row.cre, pre_escola: row.pre, anos_iniciais: row.ai, anos_finais: row.af, medio: row.med, profissional: row.prof, eja: row.eja };
+  return {
+    codigo_inep: row.id,
+    nome: row.nome,
+    rede: redeLabel(row),
+    ...(etapa ? { alunos_na_etapa: alunos(row, [etapa]) } : {}),
+    matriculas: { ...Object.fromEntries(Object.entries(porEtapa).filter(([, valor]) => valor > 0)), total: row.mat },
+    ...(km === null ? {} : { km: Math.round(km * 10) / 10 }),
   };
 }
 
 const MUNICIPIO_FONTES =
-  "Matrícula: INEP, Censo Escolar 2024. População: IBGE, Censo Demográfico 2022. A faixa de idade não é a matrícula da etapa.";
+  `Matrícula: INEP, Censo Escolar 2025. População: IBGE, Censo Demográfico 2022. A faixa de idade não é a matrícula da etapa. Nascidos vivos: ${nascimentosFonte}; quem nasce no ano N entra na pré-escola em N+4 e no 1º ano em N+6.`;
 
 type ObservationRow = { year: number; dimension: string; value: number; status: string; note: string | null; indicators: { name: string; unit: string } };
 type StoryRow = { title: string; summary: string; published_at: string; articles: { feed_sources: { name: string } }[] };
@@ -267,6 +328,59 @@ export async function runTool(name: string, input: unknown, context: ToolContext
             veiculos: [...new Set(story.articles.map((article) => article.feed_sources.name))],
           })),
         );
+      }
+
+      case "consultar_escolas": {
+        const args = parsed.data as z.infer<typeof inputs.consultar_escolas>;
+        const uf = args.uf.toUpperCase().slice(0, 2);
+        const cidade = findMunicipio(args.cidade, uf);
+        if (!cidade) return ok({ encontradas: 0, aviso: "Município não encontrado nessa UF. Confira o nome; não estime." });
+        const todas = await escolasDaUf(uf);
+        const centro = args.perto_de ? todas.find((row) => row.id === Number(args.perto_de)) : undefined;
+        if (args.perto_de && (!centro || centro.lat === null || centro.lon === null)) {
+          return ok({ encontradas: 0, aviso: centro ? "O INEP não tem a localização dessa escola: consulte sem perto_de, pelo município." : "Código INEP não encontrado nesse estado." });
+        }
+        const ponto = centro && centro.lat !== null && centro.lon !== null ? { lat: centro.lat, lon: centro.lon } : null;
+        let linhas = (args.nome ? buscarEscolas(todas, Number(cidade.id), args.nome, 50) : todas)
+          .filter((row) => (ponto ? row.lat !== null && row.lon !== null && row.id !== centro?.id : row.mun === Number(cidade.id)))
+          .filter((row) => (args.etapa ? alunos(row, [args.etapa]) > 0 : true))
+          .filter((row) => (args.rede ? ehPrivada(row) === (args.rede === "privada") : true))
+          .map((row) => ({ row, km: ponto && row.lat !== null && row.lon !== null ? distanciaKm(ponto, { lat: row.lat, lon: row.lon }) : null }));
+        if (ponto) linhas = linhas.filter((item) => (item.km ?? Infinity) <= args.raio_km);
+        const peso = (row: Escola) => (args.etapa ? alunos(row, [args.etapa]) : row.mat);
+        linhas.sort((a, b) => (ponto ? (a.km ?? 0) - (b.km ?? 0) : peso(b.row) - peso(a.row)));
+        if (linhas.length === 0) return ok({ encontradas: 0, aviso: "Nenhuma escola nesse corte. Não estime." });
+        return ok({
+          municipio: cidade.nome,
+          uf,
+          ano: escolasMeta.ano,
+          ...(args.etapa ? { etapa: etapasLabel([args.etapa]) } : {}),
+          ...(ponto && centro ? { centro: centro.nome, raio_km: args.raio_km } : {}),
+          encontradas: linhas.length,
+          alunos_no_corte: linhas.reduce((soma, item) => soma + peso(item.row), 0),
+          ...(linhas.length > ESCOLAS_MAX ? { aviso: `Mostrando ${ESCOLAS_MAX} de ${linhas.length}. Os totais acima contam todas.` } : {}),
+          escolas: linhas.slice(0, ESCOLAS_MAX).map((item) => escola(item.row, args.etapa, item.km)),
+          fontes: `INEP, microdados do Censo Escolar ${escolasMeta.ano}${ponto ? " e Catálogo de Escolas (coordenadas); distância em linha reta; escola sem coordenada fica fora do raio" : ""}.`,
+        });
+      }
+
+      case "consultar_reajuste": {
+        const args = parsed.data as z.infer<typeof inputs.consultar_reajuste>;
+        const dados = reajuste(args.uf.toUpperCase().slice(0, 2), "");
+        return ok({
+          area: dados.area,
+          ...(dados.nacional ? { aviso: "O IBGE não pesquisa preços nesse estado: os números são do Brasil." } : {}),
+          ate: dados.mes,
+          inflacao_geral_12_meses_pct: dados.inflacao,
+          inflacao_geral_brasil_12_meses_pct: dados.inflacaoBrasil,
+          mensalidade: dados.itens.map((item) => ({
+            etapa: item.label,
+            alta_12_meses_pct: item.acum12,
+            brasil_12_meses_pct: item.brasil,
+            ...(dados.fevereiro ? { [`variacao_${dados.fevereiro}_pct`]: item.fevereiro } : {}),
+          })),
+          fontes: `${ipcaFonte}. É a variação do preço das mensalidades que o IBGE pesquisa; não é índice oficial de reajuste.`,
+        });
       }
 
       case "guardar_memoria": {

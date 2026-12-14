@@ -79,10 +79,10 @@ describe("território", () => {
     expect(findMunicipio("x", "PE")).toBeNull();
   });
 
-  it("soma os municípios por estado e fecha com o total nacional do censo de 2024", () => {
+  it("soma os municípios por estado e fecha com o total nacional do censo de 2025", () => {
     const totals = ufTotals();
     expect(totals).toHaveLength(27);
-    expect(totals.reduce((sum, state) => sum + state.mat, 0)).toBe(47_088_922);
+    expect(totals.reduce((sum, state) => sum + state.mat, 0)).toBe(46_018_380);
   });
 });
 

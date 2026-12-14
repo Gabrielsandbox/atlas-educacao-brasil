@@ -24,7 +24,7 @@ describe("números por estado", () => {
 
   it("cobre todos os estados do mapa e fecha com o total nacional do censo", () => {
     expect(rows).toHaveLength(27);
-    expect(rows.reduce((sum, row) => sum + row.mat, 0)).toBe(47_088_922);
+    expect(rows.reduce((sum, row) => sum + row.mat, 0)).toBe(46_018_380);
     expect(rows.every((row) => map.ufs.some((shape) => shape.uf === row.uf))).toBe(true);
   });
 

@@ -70,7 +70,7 @@ export function Briefing({ school, stories }: { school: School; stories: Story[]
         </p>
       )}
       <p className="mt-4 text-sm text-ink-3">
-        {cite.censo2024}
+        {cite.censoMun}
         {municipio ? `. ${cite.ibgeMun}` : ""}
       </p>
     </section>

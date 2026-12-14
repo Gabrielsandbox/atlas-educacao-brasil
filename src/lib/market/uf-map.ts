@@ -6,7 +6,7 @@ import type { UfTotal } from "@/lib/escola/territorio";
 export type UfRow = {
   uf: string;
   nome: string;
-  /** Matrículas da educação básica, Censo Escolar 2024. */
+  /** Matrículas da educação básica, Censo Escolar 2025. */
   mat: number;
   inf: number;
   fund: number;

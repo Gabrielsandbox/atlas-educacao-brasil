@@ -69,3 +69,37 @@ def test_basedosdados_rows_get_a_total_per_uf():
         ("SP", "presencial", 5.0),
         ("SP", "total", 15.0),
     }
+
+
+# --- escolas ---------------------------------------------------------------
+
+
+def test_nome_legivel_keeps_acronyms_and_lowers_prepositions():
+    from atlas_pipeline.escolas import nome_legivel
+
+    assert nome_legivel("EMEF PROFESSORA MARIA DA SILVA") == "EMEF Professora Maria da Silva"
+    assert nome_legivel("COLEGIO SANTA MARIA II") == "Colegio Santa Maria II"
+    assert nome_legivel("ESCOLA ESTADUAL DR JOAO XXIII") == "Escola Estadual DR Joao XXIII"
+    assert nome_legivel("CENTRO DE ENSINO PRE-ESCOLAR 12 DE OUTUBRO") == "Centro de Ensino Pre-Escolar 12 de Outubro"
+
+
+def test_coordenada_rejects_points_outside_brazil():
+    from atlas_pipeline.escolas import _coordenada
+
+    assert _coordenada("-8,28312", "-35,97001") == (-8.28312, -35.97001)
+    assert _coordenada("48.85", "2.35") is None
+    assert _coordenada("", " ") is None
+
+
+def test_municipios_sums_schools_and_keeps_population():
+    from atlas_pipeline.escolas import municipios
+
+    escola = {"mun": "1", "uf": "PE", "municipio": "A", "mat": 10, "inf": 4, "fund": 6, "med": 0, "prof": 0, "eja": 0, "integral": 2, "rede": 4}
+    publica = {**escola, "mat": 30, "inf": 0, "fund": 30, "integral": 0, "rede": 3}
+    nova = {**escola, "mun": "9", "municipio": "Cidade Nova", "rede": 2}
+    atuais = [{"id": "1", "uf": "PE", "nome": "A", "p04": 5, "p59": 6, "p1014": 7, "p1517": 8, "mat": 0}, {"id": "2", "uf": "PE", "nome": "Sem escola", "p04": 1, "p59": 1, "p1014": 1, "p1517": 1}]
+    saida = municipios([escola, publica, nova], atuais)
+    assert [linha["id"] for linha in saida] == ["1", "2", "9"]
+    assert saida[0] | {"nome": "A"} == {"id": "1", "uf": "PE", "mat": 40, "inf": 4, "fund": 36, "med": 0, "prof": 0, "eja": 0, "pub": 30, "priv": 10, "esc": 2, "integral": 2, "nome": "A", "p04": 5, "p59": 6, "p1014": 7, "p1517": 8}
+    assert saida[1]["mat"] == 0 and saida[1]["p04"] == 1
+    assert saida[2]["nome"] == "Cidade Nova" and saida[2]["p04"] is None and saida[2]["pub"] == 10

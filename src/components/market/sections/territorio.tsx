@@ -28,7 +28,7 @@ export async function Territorio({ ordem, q }: Props) {
   const ideb = idebYear ? byTerritory(rows, "ideb", idebYear, "anos_iniciais") : new Map<string, number>();
   const sortByIdeb = ordem === "ideb";
 
-  // Soma do microdado do Censo Escolar 2024 por município: cobre os 27 estados.
+  // Soma do microdado do Censo Escolar 2025 por município: cobre os 27 estados.
   const states = ufTotals()
     .map((state) => ({ ...state, name: ufNames[state.uf] ?? state.uf, ideb: ideb.get(state.uf) }))
     .sort((a, b) => (sortByIdeb ? (b.ideb ?? -1) - (a.ideb ?? -1) : b.mat - a.mat));
@@ -61,7 +61,7 @@ export async function Territorio({ ordem, q }: Props) {
         </nav>
       </PageHeader>
 
-      <Panel title="Buscar um município" description="Matrícula, rede e idade de qualquer um dos 5.570 municípios.">
+      <Panel title="Buscar um município" description="Matrícula, rede e idade de qualquer um dos 5.571 municípios.">
         <form action="/mercado/territorio" role="search" className="flex max-w-md gap-2">
           <label htmlFor="municipio" className="sr-only">
             Nome do município
@@ -126,7 +126,7 @@ export async function Territorio({ ordem, q }: Props) {
               <tr className="border-b border-line text-left text-ink-2">
                 <th scope="col" className="w-10 py-3 pl-5 font-medium">#</th>
                 <th scope="col" className="py-3 font-medium">Estado</th>
-                <th scope="col" className="py-3 pl-4 font-medium" colSpan={2}>Matrículas na básica, 2024</th>
+                <th scope="col" className="py-3 pl-4 font-medium" colSpan={2}>Matrículas na básica, 2025</th>
                 <th scope="col" className="py-3 pl-4 text-right font-medium">Rede privada</th>
                 <th scope="col" className="py-3 pl-4 text-right font-medium">Tempo integral</th>
                 <th scope="col" className="py-3 pr-5 pl-4 text-right font-medium">IDEB anos iniciais{idebYear ? `, ${idebYear}` : ""}</th>
@@ -154,7 +154,7 @@ export async function Territorio({ ordem, q }: Props) {
           </table>
         </div>
         <p className="border-t border-line px-5 py-3 text-sm text-ink-3">
-          {cite.censo2024}, soma por município. IDEB: INEP, {ideb.size} de {states.length} estados com dado na base.
+          {cite.censoMun}, soma por município. IDEB: INEP, {ideb.size} de {states.length} estados com dado na base.
         </p>
       </section>
     </>

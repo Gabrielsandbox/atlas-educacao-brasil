@@ -1,0 +1,136 @@
+{
+ "ano": 2025,
+ "fonte": "INEP, microdados do Censo Escolar 2025 (Tabela_Matricula) e Catálogo de Escolas",
+ "campos": [
+  "id",
+  "nome",
+  "mun",
+  "rede",
+  "cat",
+  "loc",
+  "cre",
+  "pre",
+  "ai",
+  "af",
+  "med",
+  "prof",
+  "eja",
+  "mat",
+  "integral",
+  "lat",
+  "lon"
+ ],
+ "escolas": 178766,
+ "matriculas": 46018380,
+ "comCoordenada": 144574,
+ "ufs": {
+  "AC": {
+   "escolas": 1521,
+   "comCoordenada": 531
+  },
+  "AL": {
+   "escolas": 2851,
+   "comCoordenada": 2133
+  },
+  "AM": {
+   "escolas": 5536,
+   "comCoordenada": 3761
+  },
+  "AP": {
+   "escolas": 864,
+   "comCoordenada": 715
+  },
+  "BA": {
+   "escolas": 15854,
+   "comCoordenada": 9564
+  },
+  "CE": {
+   "escolas": 7628,
+   "comCoordenada": 6186
+  },
+  "DF": {
+   "escolas": 1291,
+   "comCoordenada": 1101
+  },
+  "ES": {
+   "escolas": 2986,
+   "comCoordenada": 2837
+  },
+  "GO": {
+   "escolas": 4722,
+   "comCoordenada": 4067
+  },
+  "MA": {
+   "escolas": 11123,
+   "comCoordenada": 9899
+  },
+  "MG": {
+   "escolas": 15849,
+   "comCoordenada": 13851
+  },
+  "MS": {
+   "escolas": 1829,
+   "comCoordenada": 1670
+  },
+  "MT": {
+   "escolas": 2701,
+   "comCoordenada": 1515
+  },
+  "PA": {
+   "escolas": 10471,
+   "comCoordenada": 8635
+  },
+  "PB": {
+   "escolas": 4624,
+   "comCoordenada": 3766
+  },
+  "PE": {
+   "escolas": 7968,
+   "comCoordenada": 6437
+  },
+  "PI": {
+   "escolas": 3976,
+   "comCoordenada": 3169
+  },
+  "PR": {
+   "escolas": 9528,
+   "comCoordenada": 9047
+  },
+  "RJ": {
+   "escolas": 11557,
+   "comCoordenada": 8798
+  },
+  "RN": {
+   "escolas": 3368,
+   "comCoordenada": 2695
+  },
+  "RO": {
+   "escolas": 1186,
+   "comCoordenada": 1045
+  },
+  "RR": {
+   "escolas": 908,
+   "comCoordenada": 653
+  },
+  "RS": {
+   "escolas": 9874,
+   "comCoordenada": 6779
+  },
+  "SC": {
+   "escolas": 6538,
+   "comCoordenada": 5598
+  },
+  "SE": {
+   "escolas": 1999,
+   "comCoordenada": 1857
+  },
+  "SP": {
+   "escolas": 30439,
+   "comCoordenada": 26808
+  },
+  "TO": {
+   "escolas": 1575,
+   "comCoordenada": 1457
+  }
+ }
+}
