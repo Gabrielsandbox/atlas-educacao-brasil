@@ -72,7 +72,7 @@ export function BulletRows({ rows, max, previousLabel, currentLabel }: { rows: B
             <span className="text-ink">{row.label}</span>
             <span className="relative flex flex-col gap-0.5">
               {row.previous !== undefined ? (
-                <span className="h-2.5 rounded-r-[4px]" style={{ width: percent(row.previous), background: "var(--color-series-1-light)" }} />
+                <span className="h-2.5 rounded-r-[4px]" style={{ width: percent(row.previous), background: "var(--color-series-1-soft)" }} />
               ) : null}
               <span className="h-2.5 rounded-r-[4px]" style={{ width: percent(row.current), background: "var(--color-series-1)" }} />
               {row.target !== undefined ? (
@@ -98,7 +98,7 @@ export function BulletRows({ rows, max, previousLabel, currentLabel }: { rows: B
       </div>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-2.5 rounded-sm" style={{ background: "var(--color-series-1-light)" }} />
+          <span aria-hidden className="size-2.5 rounded-sm" style={{ background: "var(--color-series-1-soft)" }} />
           {previousLabel}
         </li>
         <li className="flex items-center gap-2">

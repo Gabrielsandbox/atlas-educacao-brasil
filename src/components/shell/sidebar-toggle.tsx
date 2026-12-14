@@ -4,6 +4,7 @@ import { PanelLeft } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import { RailTip } from "@/components/shell/nav";
+import { Tip } from "@/components/ui/tip";
 
 // O menu recolhido é um atributo no <html> (data-sidebar="rail"), lido pelo CSS
 // com a variante `rail:`. Um script no layout raiz repõe o atributo antes da
@@ -42,10 +43,10 @@ export function SidebarToggle() {
       aria-expanded={!rail}
       aria-controls="menu-lateral"
       aria-label={label}
-      title={rail ? undefined : label}
       className="group relative hidden size-8 shrink-0 items-center justify-center rounded-md text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk lg:flex lg:rail:size-9"
     >
       <PanelLeft aria-hidden strokeWidth={1.5} className="size-4" />
+      <Tip className="lg:rail:hidden">{label}</Tip>
       <RailTip>{label}</RailTip>
     </button>
   );

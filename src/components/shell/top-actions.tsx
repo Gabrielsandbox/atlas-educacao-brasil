@@ -4,10 +4,11 @@ import { Bookmark, CreditCard, Menu, MessagesSquare, School, UserRound, type Luc
 import Link from "next/link";
 
 import { MENU_ITEM, MENU_PANEL, usePopover } from "@/components/shell/use-popover";
+import { Tip } from "@/components/ui/tip";
 import { cn } from "@/lib/cn";
 
 /** Botão quadrado só com ícone, do canto superior direito. */
-export const TOP_ICON = "flex size-8 shrink-0 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface hover:text-ink";
+export const TOP_ICON = "group relative flex size-8 shrink-0 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-surface hover:text-ink pointer-coarse:size-11";
 
 const PLACES: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/conversas", label: "Conversas", icon: MessagesSquare },
@@ -21,8 +22,9 @@ export function TopActions() {
   const { open, setOpen, root, trigger, panel } = usePopover();
   return (
     <>
-      <Link href="/instituicao" aria-label="Ficha da instituição" title="Ficha da instituição" className={TOP_ICON}>
+      <Link href="/instituicao" aria-label="Abrir a ficha da instituição" className={TOP_ICON}>
         <School aria-hidden strokeWidth={1.5} className="size-4" />
+        <Tip place="bottom-end">Abrir a ficha da instituição</Tip>
       </Link>
       <div ref={root} className="relative hidden lg:block">
         <button
@@ -30,12 +32,12 @@ export function TopActions() {
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label="Menu"
-          title={open ? undefined : "Menu"}
+          aria-label="Abrir o menu"
           onClick={() => setOpen((value) => !value)}
           className={cn(TOP_ICON, open && "bg-surface text-ink")}
         >
           <Menu aria-hidden strokeWidth={1.5} className="size-4" />
+          {open ? null : <Tip place="bottom-end">Abrir o menu</Tip>}
         </button>
         {open ? (
           <div ref={panel} role="menu" aria-label="Menu" className={cn(MENU_PANEL, "top-full right-0 mt-1")}>

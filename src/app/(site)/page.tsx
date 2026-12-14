@@ -51,7 +51,7 @@ function ProductPreview() {
   const school = buildSchool(EXAMPLE, emptyMemory);
   const lead = school.actions[0];
   return (
-    <figure className="rise mx-auto max-w-5xl [animation-delay:240ms]">
+    <figure className="rise mx-auto max-w-5xl [animation-delay:90ms]">
       <div aria-hidden className="overflow-hidden rounded-2xl border border-line bg-surface text-left text-ink shadow-pop">
         <div className="border-b border-line bg-paper px-6 py-3 text-sm text-ink-2">
           <span className="font-medium text-ink">{EXAMPLE.institutionName}.</span> {spineLine(school.place)}
@@ -73,7 +73,7 @@ function ProductPreview() {
                     <div className="mt-1.5 grid grid-cols-[5.5rem_minmax(0,1fr)_4rem] items-center gap-x-2 gap-y-1 text-sm">
                       <span className="text-ink-2">Pessoas</span>
                       <span className="h-2.5 rounded-r-[4px] bg-sunken">
-                        <span className="block h-full rounded-r-[4px] bg-series-1-light" style={{ width: `${(band.age / max) * 100}%` }} />
+                        <span className="block h-full rounded-r-[4px] bg-series-1-soft" style={{ width: `${(band.age / max) * 100}%` }} />
                       </span>
                       <span className="text-right font-medium">{int(band.age)}</span>
                       <span className="text-ink-2">Matrículas</span>
@@ -129,7 +129,7 @@ export default function LandingPage() {
             <Link href="/entrar" className="flex h-10 items-center rounded-control px-4 text-sm font-semibold text-chalk transition-colors hover:bg-board-2">
               Entrar
             </Link>
-            <Link href="/criar-conta" className="flex h-10 items-center rounded-control bg-ink px-4 text-sm font-semibold text-paper transition-colors hover:bg-white">
+            <Link href="/criar-conta" className="flex h-10 items-center rounded-control bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-deep">
               Criar conta
             </Link>
           </nav>
@@ -139,11 +139,11 @@ export default function LandingPage() {
           <h1 className="rise mx-auto max-w-4xl text-[2.75rem] leading-[1.04] font-medium text-balance md:text-[4.5rem]">
             O que muda a matrícula da sua escola.
           </h1>
-          <p className="rise mx-auto mt-6 max-w-2xl text-lg text-chalk-2 [animation-delay:80ms]">
+          <p className="rise mx-auto mt-6 max-w-2xl text-lg text-chalk-2 [animation-delay:30ms]">
             O hub de tecnologia para quem trabalha com matrículas no Brasil. O censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
           </p>
-          <div className="rise mt-8 flex flex-wrap justify-center gap-3 [animation-delay:160ms]">
-            <Link href="/criar-conta" className="flex h-12 items-center rounded-control bg-ink px-6 font-semibold text-paper transition-colors hover:bg-white">
+          <div className="rise mt-8 flex flex-wrap justify-center gap-3 [animation-delay:60ms]">
+            <Link href="/criar-conta" className="flex h-12 items-center rounded-control bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-deep">
               Criar conta
             </Link>
             <a href="#planos" className="flex h-12 items-center rounded-control border border-board-line px-6 font-semibold text-chalk transition-colors hover:bg-board-2">
@@ -222,7 +222,7 @@ export default function LandingPage() {
         <section className="bg-board text-chalk">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-14">
             <h2 className="max-w-xl text-[2rem] leading-[1.12] font-medium text-balance">Veja a leitura da sua cidade antes da próxima matrícula.</h2>
-            <Link href="/criar-conta" className="flex h-12 items-center rounded-control bg-ink px-6 font-semibold text-paper transition-colors hover:bg-white">
+            <Link href="/criar-conta" className="flex h-12 items-center rounded-control bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-deep">
               Criar conta
             </Link>
           </div>

@@ -33,6 +33,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { RailTip } from "@/components/shell/nav";
+import { Tip } from "@/components/ui/tip";
 import { paletteSearch, type PaletteResults } from "@/lib/actions/search";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
@@ -185,20 +187,22 @@ export function PaletteTrigger({ className }: { className?: string }) {
     () => /Mac|iPhone|iPad/.test(navigator.userAgent),
     () => false,
   );
-  const label = "Buscar, navegar ou perguntar";
   return (
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       aria-haspopup="dialog"
-      aria-label={label}
-      title={`${label} (${mac ? "⌘K" : "Ctrl K"})`}
+      aria-label="Buscar"
       className={cn(
-        "group relative flex size-8 shrink-0 items-center justify-center rounded-md text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk lg:rail:size-9",
+        "group relative flex size-8 shrink-0 items-center justify-center rounded-md text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk pointer-coarse:size-11 lg:rail:size-9",
         className,
       )}
     >
       <Search aria-hidden strokeWidth={1.5} className="size-4" />
+      <Tip shortcut={mac ? "⌘K" : "Ctrl K"} className="lg:rail:hidden">
+        Buscar
+      </Tip>
+      <RailTip>Buscar</RailTip>
     </button>
   );
 }

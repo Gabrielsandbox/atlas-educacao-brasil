@@ -67,7 +67,7 @@ function BandLine({ scope, band }: { scope: string; band: Band }) {
       </div>
       <dl className="flex flex-col justify-center gap-1.5 text-sm">
         {[
-          { label: "Pessoas", value: band.age, color: "var(--color-series-1-light)" },
+          { label: "Pessoas", value: band.age, color: "var(--color-series-1-soft)" },
           { label: "Matrículas", value: band.enrolled, color: "var(--color-series-1)" },
         ].map((row) => (
           <div key={row.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)_5rem] items-center gap-2">

@@ -21,7 +21,7 @@
   --color-ink: #dbdee3;
   --color-ink-2: #a0a3a9;
   --color-ink-3: #85888e;
-  --color-ink-4: #63666b;
+  --color-ink-4: #7f8287;
 
   /* Menu lateral e painéis de marca: o mesmo fundo da página */
   --color-board: #15171b;
@@ -36,11 +36,13 @@
   --color-brand-strong: #63bcc6;
   --color-brand-soft: #10373c;
 
-  /* Séries dos gráficos, em ordem fixa. Validadas para daltonismo sobre a superfície escura (#1f2125). */
+  /* Séries dos gráficos, em ordem fixa. Validadas para daltonismo sobre a superfície escura (#1f2125).
+     `series-1-soft` é o par recuado da série 1 (o ano anterior, a base de comparação): mais escuro, porque
+     no fundo escuro o que chama a atenção é o mais claro. */
   --color-series-1: #19a59b;
   --color-series-2: #e0762f;
   --color-series-3: #9887ef;
-  --color-series-1-light: #94d8d1;
+  --color-series-1-soft: #2d7873;
 
   /* Estado. `danger` é texto; `danger-solid` é fundo de botão. */
   --color-danger: #f0857d;
@@ -104,9 +106,9 @@
 /* Cartão que é um link ou botão inteiro: sobe um degrau sob o cursor. */
 @utility card-link {
   transition:
-    box-shadow 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
+    box-shadow 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
   &:hover {
     border-color: var(--color-line-strong);
     box-shadow: var(--shadow-lift);
@@ -121,7 +123,7 @@
   min-height: 108px;
   border-radius: 8px;
   padding: 1rem;
-  transition: filter 160ms var(--ease-out);
+  transition: filter 150ms var(--ease-out);
   &:hover {
     filter: brightness(1.08);
   }
@@ -137,7 +139,7 @@
 
 /* Entrada de camadas flutuantes (paleta, menus): resposta a uma ação da pessoa. */
 @utility pop-in {
-  animation: pop-in 140ms var(--ease-out);
+  animation: pop-in 150ms var(--ease-out);
 }
 
 @keyframes pop-in {
@@ -149,7 +151,7 @@
 
 /* A única sequência de entrada do site: o topo da landing. */
 @utility rise {
-  animation: rise 600ms var(--ease-out) both;
+  animation: rise 300ms var(--ease-out) both;
 }
 
 @keyframes rise {

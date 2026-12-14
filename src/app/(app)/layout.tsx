@@ -48,89 +48,94 @@ function Shapes({ className }: { className?: string }) {
   );
 }
 
+/** Seção do menu lateral: o título aparece de imediato, o conteúdo chega quando o dado chega. */
+function SidebarSection({ id, title, href, className, children }: { id: string; title: string; href?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={className}>
+      <h2 id={id}>
+        {href ? (
+          <Link href={href} className={`${SECTION_LABEL} transition-colors hover:text-chalk`}>
+            {title}
+          </Link>
+        ) : (
+          <span className={SECTION_LABEL}>{title}</span>
+        )}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** Linhas de espera de uma lista do menu, do tamanho das linhas que vão chegar. */
+function ListSkeleton({ rows }: { rows: number }) {
+  return (
+    <div aria-hidden className="mt-3 flex flex-col gap-3 px-5">
+      {Array.from({ length: rows }, (_, row) => (
+        <span key={row} className="skeleton h-5" style={{ width: `${88 - row * 14}%` }} />
+      ))}
+    </div>
+  );
+}
+
 /**
  * A instituição e a frase com a leitura do lugar. Fica no menu em todas as
  * telas: é o fio que liga as funções.
  */
-async function SidebarSchool() {
+async function SchoolCard() {
   const school = await getSchool();
   if (!school) return null;
   const line = spineLine(school.place);
   return (
-    <section aria-labelledby="menu-instituicao" className="mt-[22px] shrink-0">
-      <h2 id="menu-instituicao" className={SECTION_LABEL}>
-        Instituição
-      </h2>
-      <div className="relative mx-3 mt-[17px] rounded-[10px] border border-line-strong p-2.5">
-        <div className="min-h-12 pr-14">
-          <Link href="/instituicao" className="block truncate text-xs leading-4 font-medium text-chalk underline-offset-2 hover:underline">
-            {school.profile.institutionName}
-          </Link>
-          <p className="line-clamp-3 text-xs leading-4 text-chalk-2">{line}</p>
-        </div>
-        <Shapes className="pointer-events-none absolute top-2.5 right-3" />
-        <Link
-          href={`/assistente?q=${encodeURIComponent(`Na minha escola, ${line} O que eu faço com isso?`.slice(0, 500))}`}
-          className="mt-5 flex h-8 items-center justify-center rounded-md bg-board-2 text-sm font-medium text-chalk transition-colors hover:bg-sunken"
-        >
-          Perguntar ao analista
+    <div className="relative mx-3 mt-4 rounded-[10px] border border-line-strong p-2.5">
+      <div className="min-h-12 pr-14">
+        <Link href="/instituicao" className="block truncate text-xs leading-4 font-medium text-chalk underline-offset-2 hover:underline">
+          {school.profile.institutionName}
         </Link>
+        <p className="line-clamp-3 text-xs leading-4 text-chalk-2">{line}</p>
       </div>
-    </section>
+      <Shapes className="pointer-events-none absolute top-2.5 right-3" />
+      <Link
+        href={`/assistente?q=${encodeURIComponent(`Na minha escola, ${line} O que eu faço com isso?`.slice(0, 500))}`}
+        className="mt-5 flex h-8 items-center justify-center rounded-md bg-board-2 text-sm font-medium text-chalk transition-colors hover:bg-sunken pointer-coarse:h-11"
+      >
+        Perguntar ao analista
+      </Link>
+    </div>
   );
 }
 
 /** As últimas notícias guardadas. A lista inteira fica em /salvos. */
-async function SidebarSaved() {
+async function SavedLinks() {
   const stories = await getStories({ savedOnly: true, limit: 3 });
+  if (stories.length === 0) return <p className={SECTION_EMPTY}>Nenhuma notícia salva</p>;
   return (
-    <section aria-labelledby="menu-salvos" className="mt-7 shrink-0">
-      <h2 id="menu-salvos">
-        <Link href="/salvos" className={`${SECTION_LABEL} transition-colors hover:text-chalk`}>
-          Salvos
-        </Link>
-      </h2>
-      {stories.length === 0 ? (
-        <p className={SECTION_EMPTY}>Nenhuma notícia salva</p>
-      ) : (
-        <ul className="mt-1.5 px-2">
-          {stories.map((story) => (
-            <li key={story.id}>
-              <a
-                href={story.sources[0]?.url ?? "/salvos"}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={story.title}
-                className="block truncate rounded-md px-3 py-1.5 text-sm text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk"
-              >
-                {story.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <ul className="mt-1.5 px-2">
+      {stories.map((story) => (
+        <li key={story.id}>
+          <a
+            href={story.sources[0]?.url ?? "/salvos"}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={story.title}
+            className="block truncate rounded-md px-3 py-1.5 text-sm text-chalk-2 transition-colors hover:bg-board-2 hover:text-chalk pointer-coarse:py-3"
+          >
+            {story.title}
+            <span className="sr-only"> (abre em outra aba)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /** As conversas recentes. No desktop aparecem só as que cabem; a lista inteira fica em /conversas. */
-async function SidebarHistory() {
+async function HistoryLinks() {
   const threads = await getThreads();
+  if (threads.length === 0) return <p className={SECTION_EMPTY}>Nenhuma conversa recente</p>;
   return (
-    <section aria-labelledby="menu-conversas" className="mt-7 flex flex-col lg:min-h-0 lg:flex-1">
-      <h2 id="menu-conversas">
-        <Link href="/conversas" className={`${SECTION_LABEL} transition-colors hover:text-chalk`}>
-          Conversas
-        </Link>
-      </h2>
-      {threads.length === 0 ? (
-        <p className={SECTION_EMPTY}>Nenhuma conversa recente</p>
-      ) : (
-        <div className="mt-1.5 px-2 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-          <ThreadLinks threads={threads} />
-        </div>
-      )}
-    </section>
+    <div className="mt-1.5 px-2 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+      <ThreadLinks threads={threads} />
+    </div>
   );
 }
 
@@ -143,7 +148,7 @@ async function CurrentUserMenu() {
 function SidebarContent() {
   return (
     <>
-      <div className="flex h-[54px] shrink-0 items-center justify-between pr-3.5 pl-5 lg:rail:h-auto lg:rail:flex-col lg:rail:px-0 lg:rail:pt-2.5">
+      <div className="flex h-14 shrink-0 items-center justify-between pr-3.5 pl-5 lg:rail:h-auto lg:rail:flex-col lg:rail:px-0 lg:rail:pt-2.5">
         <Link href={HOME_PATH} aria-label="matricula.tech, ir para o início" className="text-chalk lg:rail:hidden">
           <Wordmark />
         </Link>
@@ -160,18 +165,24 @@ function SidebarContent() {
 
       {/* As seções ocupam o que sobra da altura e não rolam: a lista de conversas mostra só o que cabe. */}
       <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:rail:hidden">
-        <Suspense fallback={null}>
-          <SidebarSchool />
-        </Suspense>
-        <Suspense fallback={null}>
-          <SidebarSaved />
-        </Suspense>
-        <Suspense fallback={null}>
-          <SidebarHistory />
-        </Suspense>
+        <SidebarSection id="menu-instituicao" title="Instituição" className="mt-6 shrink-0">
+          <Suspense fallback={<div aria-hidden className="skeleton mx-3 mt-4 h-[120px] rounded-[10px]" />}>
+            <SchoolCard />
+          </Suspense>
+        </SidebarSection>
+        <SidebarSection id="menu-salvos" title="Salvos" href="/salvos" className="mt-7 shrink-0">
+          <Suspense fallback={<ListSkeleton rows={1} />}>
+            <SavedLinks />
+          </Suspense>
+        </SidebarSection>
+        <SidebarSection id="menu-conversas" title="Conversas" href="/conversas" className="mt-7 flex flex-col lg:min-h-0 lg:flex-1">
+          <Suspense fallback={<ListSkeleton rows={3} />}>
+            <HistoryLinks />
+          </Suspense>
+        </SidebarSection>
       </div>
 
-      <div className="mt-auto flex h-[52px] w-full shrink-0 items-center justify-between gap-3 border-t border-line px-[19px] lg:rail:justify-center lg:rail:px-0">
+      <div className="mt-auto flex h-13 w-full shrink-0 items-center justify-between gap-3 border-t border-line px-5 pointer-coarse:h-16 lg:rail:justify-center lg:rail:px-0">
         <Suspense
           fallback={
             <span className="flex items-center gap-2.5">
@@ -184,7 +195,7 @@ function SidebarContent() {
         </Suspense>
         <Link
           href="/planos"
-          className="flex h-6 shrink-0 items-center rounded-full border border-line px-[9px] text-xs font-medium text-chalk transition-colors hover:bg-board-2 lg:rail:hidden"
+          className="flex h-6 shrink-0 items-center rounded-full border border-line px-2.5 text-xs font-medium text-chalk transition-colors hover:bg-board-2 pointer-coarse:h-11 pointer-coarse:px-4 lg:rail:hidden"
         >
           Ver planos
         </Link>
@@ -218,6 +229,13 @@ async function SchoolSpine() {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:rail:grid-cols-[56px_minmax(0,1fr)]">
+      {/* Primeiro item do Tab: quem navega pelo teclado pula o menu e vai direto ao conteúdo. */}
+      <a
+        href="#conteudo"
+        className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50 focus-visible:rounded-md focus-visible:bg-ink focus-visible:px-3 focus-visible:py-2 focus-visible:text-sm focus-visible:font-medium focus-visible:text-paper"
+      >
+        Pular para o conteúdo
+      </a>
       {/* O menu cabe na altura da tela: nada rola. Só em janela muito baixa a rolagem volta, para nenhum item ficar inalcançável.
           Os menus suspensos e as dicas dos ícones saem pela borda, por isso o menu em si não corta o que passa dele. */}
       <aside
@@ -246,7 +264,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <SchoolSpine />
         </Suspense>
 
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pt-4 pb-16 lg:px-10">{children}</main>
+        <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-[1240px] flex-1 px-5 pt-4 pb-16 outline-none lg:px-10">
+          {children}
+        </main>
       </div>
 
       <CommandPalette />

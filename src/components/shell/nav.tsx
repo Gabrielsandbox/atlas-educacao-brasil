@@ -61,7 +61,7 @@ export function RailTip({ children }: { children: React.ReactNode }) {
 
 /** Linha do menu: ícone fino e nome, sem fundo em repouso. Recolhida, vira um quadrado só com o ícone. */
 export const NAV_ROW =
-  "group relative flex h-[33px] w-full items-center gap-2.5 rounded-md px-3 text-left text-sm text-chalk transition-colors hover:bg-board-2 lg:rail:size-9 lg:rail:justify-center lg:rail:px-0";
+  "group relative flex h-8 w-full items-center gap-2.5 rounded-md px-3 text-left text-sm text-chalk transition-colors hover:bg-board-2 pointer-coarse:h-11 lg:rail:size-9 lg:rail:justify-center lg:rail:px-0";
 
 function NavLink({ item, pathname }: { item: Item; pathname: string | null }) {
   const { href, label, icon: Icon } = item;
@@ -125,7 +125,7 @@ function MoreMenu({ pathname }: { pathname: string | null }) {
 export function SidebarNavView({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Principal" className="shrink-0 px-2 pt-2 lg:rail:px-0">
-      <ul className="flex flex-col lg:rail:items-center lg:rail:gap-1">
+      <ul className="flex flex-col gap-px lg:rail:items-center lg:rail:gap-1">
         <li>
           <Link href="/assistente" aria-label="Nova conversa" className={NAV_ROW}>
             <Plus aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
@@ -165,7 +165,7 @@ export function ThreadLinks({ threads }: { threads: ThreadSummary[] }) {
               aria-current={on ? "page" : undefined}
               title={thread.title}
               className={cn(
-                "block truncate rounded-md px-3 py-1.5 text-sm transition-colors",
+                "block truncate rounded-md px-3 py-1.5 text-sm transition-colors pointer-coarse:py-3",
                 on ? "bg-board-2 text-chalk" : "text-chalk-2 hover:bg-board-2 hover:text-chalk",
               )}
             >

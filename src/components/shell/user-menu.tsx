@@ -31,7 +31,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         aria-expanded={open}
         aria-label={`Conta de ${name}`}
         onClick={() => setOpen((value) => !value)}
-        className="group relative -mx-2 flex h-8 max-w-full items-center gap-2.5 rounded-md px-2 text-sm text-chalk transition-colors hover:bg-board-2 lg:rail:mx-0 lg:rail:size-9 lg:rail:justify-center lg:rail:px-0"
+        className="group relative -mx-2 flex h-8 max-w-full items-center gap-2.5 rounded-md px-2 text-sm text-chalk transition-colors hover:bg-board-2 pointer-coarse:h-11 lg:rail:mx-0 lg:rail:size-9 lg:rail:justify-center lg:rail:px-0"
       >
         <Avatar />
         {/* No pé do menu vai só o primeiro nome; o nome inteiro e o e-mail estão no painel. */}

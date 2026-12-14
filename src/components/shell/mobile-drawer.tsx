@@ -20,11 +20,27 @@ export function MobileDrawer({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!open) return;
+    const layer = panel.current?.parentElement;
+    const focusable = () => Array.from(layer?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []).filter((item) => item.tabIndex >= 0);
     panel.current?.querySelector<HTMLElement>("a, button")?.focus();
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpenAt(null);
         trigger.current?.focus();
+        return;
+      }
+      // Tab dá a volta dentro da gaveta: o foco não escapa para a tela que está atrás.
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     }
     document.addEventListener("keydown", onKeyDown);
@@ -53,21 +69,21 @@ export function MobileDrawer({ children }: { children: React.ReactNode }) {
       {open
         ? createPortal(
             <div className="fixed inset-0 z-40 lg:hidden">
-              <button type="button" aria-label="Fechar o menu" className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
+              <button type="button" tabIndex={-1} aria-label="Fechar o menu" className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
               <div
                 ref={panel}
                 id="menu-principal"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu"
-                className="relative flex h-full w-[280px] max-w-[85vw] flex-col overflow-y-auto border-r border-line bg-paper"
+                className="relative flex h-full w-[280px] max-w-[85vw] flex-col overflow-x-hidden overflow-y-auto border-r border-line bg-paper"
               >
                 {children}
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="absolute top-3 left-[calc(min(280px,85vw)+0.5rem)] flex size-9 items-center justify-center rounded-md bg-surface text-ink-2 hover:text-ink"
+                className="absolute top-2 left-[calc(min(280px,85vw)+0.5rem)] flex size-11 items-center justify-center rounded-md bg-surface text-ink-2 hover:text-ink"
               >
                 <X aria-hidden strokeWidth={1.5} className="size-4" />
                 <span className="sr-only">Fechar o menu</span>

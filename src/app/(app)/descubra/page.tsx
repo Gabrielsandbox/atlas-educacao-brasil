@@ -147,7 +147,7 @@ function PartNav() {
   return (
     <nav
       aria-label="Partes desta página"
-      className="scroll-strip sticky top-[60px] z-10 mt-8 w-fit max-w-full rounded-full border border-line bg-surface/95 p-1 shadow-lift backdrop-blur"
+      className="scroll-strip sticky top-[60px] z-10 mt-8 w-fit max-w-full rounded-full border border-line bg-surface p-1 shadow-lift"
     >
       <ul className="flex w-max gap-0.5">
         {parts.map((part) => (

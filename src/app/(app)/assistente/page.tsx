@@ -37,7 +37,21 @@ async function Chat({ searchParams }: Props) {
 
 export default function AssistantPage(props: Props) {
   return (
-    <Suspense fallback={<div aria-busy="true" className="mx-auto max-w-2xl py-24"><div className="skeleton mx-auto h-10 w-3/4" /><div className="skeleton mt-8 h-24 w-full rounded-2xl" /><span className="sr-only">Carregando o assistente…</span></div>}>
+    <Suspense
+      fallback={
+        // Mesmas medidas da tela inicial: quando o campo chega, nada muda de lugar.
+        <div aria-busy="true" className="mx-auto w-full max-w-[640px] pt-[max(1.5rem,9vh)]">
+          <div className="skeleton mx-auto size-10 rounded-full" />
+          <div className="skeleton mx-auto mt-3 h-8 w-72 max-w-full" />
+          <div className="skeleton mt-10 h-[120px] w-full rounded-2xl" />
+          <div className="mt-10 grid gap-3 sm:grid-cols-2">
+            <div className="skeleton h-[108px] rounded-lg" />
+            <div className="skeleton h-[108px] rounded-lg" />
+          </div>
+          <span className="sr-only">Carregando o assistente…</span>
+        </div>
+      }
+    >
       <Chat {...props} />
     </Suspense>
   );

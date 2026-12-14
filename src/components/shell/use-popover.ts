@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Estado de um menu suspenso: abre no botão, fecha com Esc, com clique fora
- * e, pelas setas, anda entre os itens. Quem usa põe `root` no elemento que
- * envolve o botão e o painel, `trigger` no botão e `panel` no painel.
+ * ou quando o foco sai dele, e anda entre os itens pelas setas. Quem usa põe
+ * `root` no elemento que envolve o botão e o painel, `trigger` no botão e
+ * `panel` no painel.
  */
 export function usePopover<Root extends HTMLElement = HTMLDivElement>() {
   const [open, setOpen] = useState(false);
@@ -35,11 +36,17 @@ export function usePopover<Root extends HTMLElement = HTMLDivElement>() {
       const step = event.key === "ArrowDown" ? 1 : -1;
       list[(at + step + list.length) % list.length].focus();
     }
+    // Tab leva o foco para fora do menu: ele fecha, em vez de ficar aberto atrás do foco.
+    function onFocusIn(event: FocusEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
     };
   }, [open]);
 
@@ -51,4 +58,4 @@ export const MENU_PANEL = "pop-in absolute z-40 w-60 rounded-xl border border-li
 
 /** Item de menu, link ou botão. */
 export const MENU_ITEM =
-  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-ink outline-none transition-colors hover:bg-sunken focus-visible:bg-sunken";
+  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-ink outline-none transition-colors hover:bg-sunken focus-visible:bg-sunken pointer-coarse:h-11";

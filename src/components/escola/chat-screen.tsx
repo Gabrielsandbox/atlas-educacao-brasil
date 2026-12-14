@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useDictation } from "@/components/escola/use-dictation";
 import { BrandMark } from "@/components/shell/brand";
 import { MENU_ITEM, MENU_PANEL, usePopover } from "@/components/shell/use-popover";
+import { Tip } from "@/components/ui/tip";
 import type { AskEvent } from "@/lib/assistente/ask";
 import { limitMessage, toUsageSummary, type UsageSummary } from "@/lib/assistente/usage";
 import { cn } from "@/lib/cn";
@@ -306,7 +307,7 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
           <h1 className="mt-3 text-center text-[1.625rem] leading-8 font-normal tracking-[-0.02em] text-ink text-balance">O que você quer saber?</h1>
           <div className="mt-10">{composer}</div>
           {notes}
-          <ul className="mt-[38px] grid gap-3 sm:grid-cols-2">
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2">
             <li>
               <Link href="/descubra" className="promo promo-bright">
                 <span className="flex items-center gap-2 text-sm leading-5 font-medium text-white">
@@ -321,7 +322,7 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
                 <span className="flex items-center gap-2.5 text-sm leading-5 font-medium text-white">
                   <Plug aria-hidden strokeWidth={1.5} className="size-[18px] shrink-0" />
                   <span className="min-w-0 flex-1">Ligue o sistema da sua instituição</span>
-                  <span className="shrink-0 rounded-[5px] bg-brand-soft px-1.5 py-0.5 text-[11px] leading-[14px] font-medium tracking-wide text-[#4e99a3]">NOVO</span>
+                  <span className="shrink-0 rounded-[5px] bg-brand-soft px-1.5 text-xs leading-5 font-medium tracking-wide text-brand-strong">NOVO</span>
                 </span>
                 <span className="mt-1 block text-xs leading-4 text-[#b6bdbe]">Turmas, matrículas e cobranças entram na conversa, sem nenhum dado pessoal.</span>
               </Link>
@@ -423,7 +424,7 @@ const MODES: { id: Mode; label: string; icon: typeof Search }[] = [
 /** O que o campo faz: pergunta ao analista ou busca indicadores e notícias na base. */
 function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
   return (
-    <div role="group" aria-label="O que o campo faz" className="flex h-9 items-center rounded-full bg-well p-[3px]">
+    <div role="group" aria-label="O que o campo faz" className="flex items-center rounded-full bg-well p-1">
       {MODES.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -431,7 +432,7 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => 
           aria-pressed={mode === id}
           onClick={() => onChange(id)}
           className={cn(
-            "flex h-[30px] items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors",
+            "flex h-7 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors pointer-coarse:h-9",
             mode === id ? "bg-surface text-ink ring-1 ring-line" : "text-ink-2 hover:text-ink",
           )}
         >
@@ -454,12 +455,12 @@ function Starters({ items, up, disabled, onPick }: { items: string[]; up: boolea
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Perguntas sugeridas"
-        title={open ? undefined : "Perguntas sugeridas"}
+        aria-label="Ver perguntas sugeridas"
         onClick={() => setOpen((value) => !value)}
-        className={cn("flex size-8 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-sunken hover:text-ink", open && "bg-sunken text-ink")}
+        className={cn("group relative flex size-8 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-sunken hover:text-ink pointer-coarse:size-10", open && "bg-sunken text-ink")}
       >
-        <Plus aria-hidden strokeWidth={1.5} className={cn("size-[18px] transition-transform", open && "rotate-45")} />
+        <Plus aria-hidden strokeWidth={1.5} className={cn("size-[18px] transition-transform duration-150", open && "rotate-45")} />
+        {open ? null : <Tip place="top-start">Ver perguntas sugeridas</Tip>}
       </button>
       {open ? (
         <div ref={panel} role="menu" aria-label="Perguntas sugeridas" className={cn(MENU_PANEL, "left-0 w-[min(26rem,calc(100vw-3rem))]", up ? "bottom-full mb-2" : "top-full mt-2")}>
@@ -498,10 +499,10 @@ function SourcesMenu({ usage }: { usage: UsageSummary | null }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={cn("flex h-8 items-center gap-1 rounded-full pr-2 pl-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink", open && "bg-sunken text-ink")}
+        className={cn("flex h-8 items-center gap-1 rounded-full pr-2 pl-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink pointer-coarse:h-10", open && "bg-sunken text-ink")}
       >
         Fontes
-        <ChevronDown aria-hidden strokeWidth={1.5} className={cn("size-4 transition-transform", open && "rotate-180")} />
+        <ChevronDown aria-hidden strokeWidth={1.5} className={cn("size-4 transition-transform duration-150", open && "rotate-180")} />
       </button>
       {open ? (
         <div ref={panel} role="menu" aria-label="De onde o analista responde" className={cn(MENU_PANEL, "top-full right-0 mt-2 w-72")}>
@@ -543,12 +544,7 @@ function IconButton({ label, className, children, ...props }: React.ComponentPro
       {...props}
     >
       {children}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-0 bottom-full z-10 mb-2 rounded-md bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-paper opacity-0 transition-opacity delay-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-disabled:hidden"
-      >
-        {label}
-      </span>
+      <Tip place="top-end">{label}</Tip>
     </button>
   );
 }
