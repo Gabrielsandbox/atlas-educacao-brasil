@@ -37,6 +37,13 @@ Cada observação carrega um `status`:
 
 O recorte municipal (5.570 municípios, Censo Escolar 2024 e Censo Demográfico 2022) ainda não está no banco: é o arquivo `src/data/territorio.json`, lido só no servidor.
 
+## Dados da instituição (integrações)
+
+- **integrations** e **integration_keys**: cada sistema ligado à conta e a chave da API dele. A chave fica só como hash.
+- **school_classes**, **school_enrollments**, **school_leads**, **school_invoices**: turmas, matrículas, interessados e cobranças enviados pelo sistema da instituição. Nenhuma tem nome, documento ou contato: a pessoa é só o id do sistema de origem.
+
+Os dados entram pela função `ingest_records`, chamada pela rota `/api/v1`. A função `school_data_summary` devolve os agregados que a tela Dados da escola e o assistente usam.
+
 ## Acesso
 
 Todas as tabelas têm RLS. O papel `anon` não lê nada. Usuários autenticados leem os dados de referência e o feed e só leem e alteram as próprias linhas nas tabelas de usuário. O pipeline escreve os dados de referência com a conexão direta do Postgres; a Edge Function escreve o feed como `service_role`.

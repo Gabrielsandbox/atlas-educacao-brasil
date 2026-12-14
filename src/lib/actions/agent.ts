@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getCurrentUser } from "@/lib/auth";
 import { getStories } from "@/lib/data/feed";
+import { getSchoolData } from "@/lib/data/integrations";
 import { buildSchool, getMemory, getProfile, getThread } from "@/lib/data/school";
 import { actionsBrief } from "@/lib/escola/acoes";
 import { dossier, ownerPrompt } from "@/lib/escola/agent.prompt";
@@ -13,6 +14,7 @@ import { marketingBrief } from "@/lib/escola/marketing";
 import { memoryBrief, parseMemoryJson, type UserMemory } from "@/lib/escola/memory";
 import { institutionBrief } from "@/lib/escola/profile";
 import { splitReply, type ChatMessage } from "@/lib/escola/reply";
+import { DATA_RULES, dataBrief, hasData } from "@/lib/integracoes/summary";
 import { localCut } from "@/lib/escola/territorio";
 import { complete, xaiKey, type Turn } from "@/lib/escola/xai";
 import { createClient } from "@/lib/supabase/server";
@@ -110,6 +112,15 @@ export async function askAtlas(threadId: string | null, question: string): Promi
     school = "Ficha indisponível agora.";
   }
 
+  // Dados que os sistemas da instituição enviaram: só agregados, sem identificação.
+  let systemData = "";
+  try {
+    const data = await getSchoolData();
+    if (hasData(data)) systemData = `\n\n${DATA_RULES}\n\nDados recebidos\n${dataBrief(data)}`;
+  } catch {
+    // Sem os dados integrados, o analista segue com a ficha e o censo.
+  }
+
   let edition = "Edição indisponível agora.";
   try {
     const stories = await getStories({ limit: 6 });
@@ -121,7 +132,7 @@ export async function askAtlas(threadId: string | null, question: string): Promi
     // Sem notícias, o analista responde só com a base.
   }
 
-  const system = `${ownerPrompt}\n\nMemória deste usuário\n${memoryBrief(memory)}\n\nLeitura da cidade e do estado\n${leitura}\n\nAções desta leitura\n${actions}\n\nPlano de marketing desta leitura\n${ads}\n\nFerramentas desta operação\n${tools}\n\nInstituição deste usuário\n${school}\n\nRecorte local\n${place}\n\nBase do mercado\n${dossier()}\n\nEdição de notícias\n${edition}`;
+  const system = `${ownerPrompt}\n\nMemória deste usuário\n${memoryBrief(memory)}\n\nLeitura da cidade e do estado\n${leitura}\n\nAções desta leitura\n${actions}\n\nPlano de marketing desta leitura\n${ads}\n\nFerramentas desta operação\n${tools}\n\nInstituição deste usuário\n${school}${systemData}\n\nRecorte local\n${place}\n\nBase do mercado\n${dossier()}\n\nEdição de notícias\n${edition}`;
   const turns: Turn[] = history.slice(-HISTORY).map((message) => ({ role: message.role, content: message.content }));
 
   let text: string | null;

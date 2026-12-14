@@ -9,6 +9,8 @@ const PUBLIC_PATHS = [
   "/criar-conta",
   "/recuperar-senha",
   "/auth",
+  // API de ingestão: quem chama é o sistema da escola, com a chave da integração, sem sessão.
+  "/api/v1",
   // Ícone e imagem de compartilhamento: quem pede é o navegador e os robôs das redes, sem sessão.
   "/apple-icon",
   "/opengraph-image",

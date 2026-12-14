@@ -53,6 +53,23 @@ Outros comandos: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build
 
 Para e-mails de confirmação e de recuperação de senha em produção, configure um SMTP próprio: o serviço de e-mail padrão do Supabase aceita poucos envios por hora.
 
+## Integrações: os sistemas da instituição como fonte de dados
+
+O usuário cria uma integração em **Integrações**, recebe uma chave e o sistema dele passa a enviar os dados:
+
+```bash
+curl -X POST https://<site>/api/v1/matriculas \
+  -H "Authorization: Bearer mt_..." \
+  -H "Content-Type: application/json" \
+  -d '{"registros":[{"id":"M-1001","turma_id":"T-3A","ano_letivo":2026,"etapa":"fundamental_1","turno":"manha","situacao":"ativa"}]}'
+```
+
+- Quatro conjuntos: `turmas`, `matriculas`, `interessados` e `cobrancas`. O contrato de cada um está em `src/lib/integracoes/schema.ts` e na própria tela.
+- Até 1.000 registros por chamada. Reenviar o mesmo `id` atualiza o registro.
+- Só os campos do contrato são gravados. Nome, documento e contato são descartados na entrada: o banco não guarda dado que identifique aluno ou responsável.
+- Os dados aparecem em **Dados da escola** e entram, agregados, no contexto do assistente.
+- Conectores por OAuth ainda não existem: cada um depende de credenciais de aplicativo no sistema de origem.
+
 ## Pipeline de dados
 
 ```bash

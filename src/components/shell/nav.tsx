@@ -4,11 +4,13 @@ import {
   BookOpen,
   Bookmark,
   ChartNoAxesCombined,
+  Database,
   ListChecks,
   MapPin,
   Megaphone,
   MessageSquareText,
   Newspaper,
+  Plug,
   Sun,
   Wrench,
   type LucideIcon,
@@ -40,6 +42,12 @@ const FUNCTIONS: Item[] = [
       ...SECTIONS.map((section) => ({ href: `/mercado/${section.slug}`, label: section.label })),
     ],
   },
+];
+
+/** Os sistemas da instituição e o que eles enviaram. */
+const SCHOOL_DATA: Item[] = [
+  { href: "/dados", label: "Dados da escola", icon: Database },
+  { href: "/integracoes", label: "Integrações", icon: Plug },
 ];
 
 const LIBRARY: Item[] = [
@@ -107,6 +115,7 @@ export function SidebarNavView({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Principal" className="flex flex-col gap-5">
       <NavList items={FUNCTIONS} pathname={pathname} />
+      <NavList items={SCHOOL_DATA} pathname={pathname} />
       <NavList items={LIBRARY} pathname={pathname} />
     </nav>
   );

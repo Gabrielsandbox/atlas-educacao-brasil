@@ -58,6 +58,16 @@ The product logic came from the Grok-built prototype (it was the TanStack app on
 - User-owned tables (`institution_profiles`, `plan_intents`, `agent_memory`, `chat_threads`, `saved_stories`) are owner-only by RLS, keyed by `auth.uid()`.
 - Plans only record an intent (`plan_intents`, status `aguardando_provedor`). There is no payment provider.
 
+### Integrations (`src/lib/integracoes/`, `/api/v1/[dataset]`)
+
+Institutions push their own data through a REST ingestion API; the assistant then answers from it.
+
+- `POST /api/v1/{turmas|matriculas|interessados|cobrancas}` with `Authorization: Bearer <key>`. The route validates with the zod contract in `schema.ts` (field names are Portuguese on purpose: they are the public API), then calls the `ingest_records` SQL function with the publishable key. That function is `SECURITY DEFINER` and callable by `anon` by design: the API key (stored only as a SHA-256 hash in `integration_keys`) is the authentication, and it always writes to the key owner's account. `/api/v1` is a public path in the proxy.
+- Privacy rule: the canonical tables (`school_classes`, `school_enrollments`, `school_leads`, `school_invoices`) have no name, document or contact columns, and zod strips unknown fields. Do not add identifying columns or a raw payload column without the owner asking.
+- `school_data_summary()` (SECURITY INVOKER, so RLS scopes it to the caller) returns every aggregate the app and the assistant use. `/dados` renders it; `dataBrief()` in `summary.ts` turns it into text for the system prompt, with `DATA_RULES`. The model only receives aggregates by class, source and month.
+- The owner also asked for OAuth connectors to specific systems. None exist yet (`integrations.kind` already allows `oauth`): each needs app credentials at the provider, which the owner has not supplied.
+- There is no rate limiting on the ingestion route yet.
+
 ### Market data
 
 Nothing numeric is hardcoded in the Mercado UI. The flow is:
