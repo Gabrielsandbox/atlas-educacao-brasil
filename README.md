@@ -1,6 +1,64 @@
 # Atlas Educação
 
-Dashboard do mercado de educação no Brasil. A Streamlit Community Cloud publica a branch `main`.
+O mercado de educação no Brasil em um app: as notícias do dia e os números de matrícula, qualidade e financiamento, com a fonte de cada número.
 
-- **Feed** — notícias da Agência Brasil e do G1 Educação, com o link da matéria.
-- **Mercado** — matrícula, qualidade, financiamento e território. Básica, superior e os demais cortes ficam dentro desta página.
+- **Feed**: notícias da Agência Brasil e do G1 Educação, agrupadas por assunto, com busca, filtro por tema e Salvos.
+- **Mercado**: panorama e seis recortes (educação básica, ensino superior, profissional, qualidade, financiamento e território).
+- **Fontes**: catálogo das bases que alimentam os indicadores.
+- Acesso só com login (Supabase Auth, e-mail e senha).
+
+## Como o projeto está organizado
+
+| Pasta | O que tem |
+|---|---|
+| `src/` | App Next.js (App Router, TypeScript, Tailwind). |
+| `supabase/migrations/` | Schema do Postgres, privilégios e RLS. |
+| `supabase/functions/ingest-feed/` | Edge Function que lê os feeds RSS e grava as notícias. |
+| `supabase/setup/` | SQL que agenda a ingestão (roda uma vez por projeto). |
+| `supabase/seed.sql` | Dados de referência, gerados pelo pipeline. |
+| `data/curated/atlas.json` | Fonte única dos números mantidos à mão. |
+| `pipeline/` | Pipeline Python que carrega os indicadores no banco. |
+| `tests/` | Testes do app e da lógica do feed (vitest). |
+
+## Rodar o app
+
+Requer Node 24 e um projeto no Supabase.
+
+```bash
+npm install
+cp .env.example .env.local   # preencha a URL e a chave publicável do Supabase
+npm run dev
+```
+
+Outros comandos: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
+## Preparar o Supabase
+
+1. Aplique `supabase/migrations/20261212140000_initial_schema.sql`.
+2. Carregue os dados de referência: rode `supabase/seed.sql`.
+3. Faça o deploy da Edge Function `ingest-feed` com a verificação de JWT desligada (`--no-verify-jwt`). A função se autentica por um segredo próprio, guardado no Vault.
+4. Rode `supabase/setup/schedule_ingest.sql`, trocando `<project-ref>` pelo ref do projeto. Ele cria o segredo e agenda a ingestão a cada 20 minutos.
+5. Em Authentication > URL Configuration, cadastre a URL do site e `<url>/auth/callback` nas URLs de redirecionamento. O padrão de um projeto novo é `http://localhost:3000`, que já atende o `npm run dev`.
+
+Para e-mails de confirmação e de recuperação de senha em produção, configure um SMTP próprio: o serviço de e-mail padrão do Supabase aceita poucos envios por hora.
+
+## Pipeline de dados
+
+```bash
+cd pipeline
+python -m venv .venv && .venv/Scripts/activate   # no Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+
+python -m atlas_pipeline seed --out ../supabase/seed.sql   # regenera o seed a partir de data/curated/atlas.json
+python -m atlas_pipeline seed --apply                      # aplica direto no banco (exige DATABASE_URL e o extra [db])
+python -m atlas_pipeline basedosdados --year 2024 --apply  # agregados por UF da Base dos Dados (extra [bd])
+```
+
+Para mudar um número, edite `data/curated/atlas.json` e regenere o seed. O CI falha se os dois divergirem.
+
+A extração da Base dos Dados exige `gcloud auth application-default login` e `GCP_BILLING_PROJECT`. As consultas vieram do protótipo e ainda não foram conferidas contra o schema atual da Base dos Dados.
+
+## Publicação
+
+O app é um projeto Next.js padrão: importe o repositório na Vercel e defina as variáveis de `.env.example`.

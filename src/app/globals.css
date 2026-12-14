@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/*
+ * Sistema visual do Atlas.
+ * A referência é o quadro-verde da sala de aula: verde profundo para a
+ * navegação, branco frio para o conteúdo e amarelo-giz só para marcar onde
+ * você está. Títulos em serifa (voz editorial), interface e números em grotesca.
+ */
+@theme {
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-news), ui-serif, Georgia, serif;
+
+  /* Superfícies */
+  --color-paper: #f4f6f5;
+  --color-surface: #ffffff;
+  --color-sunken: #eceeed;
+  --color-line: #dde4e1;
+  --color-line-strong: #c3cdc9;
+
+  /* Texto */
+  --color-ink: #10201c;
+  --color-ink-2: #45564f;
+  --color-ink-3: #6f7f79;
+
+  /* Quadro-verde: navegação e painéis de marca */
+  --color-board: #0d3a32;
+  --color-board-2: #14493f;
+  --color-board-line: #24594e;
+  --color-chalk: #eef4f1;
+  --color-chalk-2: #a9c2ba;
+  --color-giz: #f3c64b;
+
+  /* Ação */
+  --color-brand: #0c7f69;
+  --color-brand-strong: #0a6654;
+  --color-brand-soft: #e3f3ee;
+
+  /* Séries dos gráficos, em ordem fixa. Validadas para daltonismo sobre branco. */
+  --color-series-1: #0e8a72;
+  --color-series-2: #e2621b;
+  --color-series-3: #3a6fd8;
+  --color-series-1-light: #9fd3c6;
+
+  /* Estado */
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbeceb;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --shadow-pop: 0 8px 24px -8px rgb(16 32 28 / 0.18), 0 2px 6px -2px rgb(16 32 28 / 0.08);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-giz);
+    color: var(--color-ink);
+  }
+}
+
+/* Bloco em carregamento: pulsa, e fica parado para quem pediu menos movimento. */
+@utility skeleton {
+  background: var(--color-sunken);
+  border-radius: 6px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Faixas que rolam na horizontal (abas, seletor de ano) sem barra de rolagem à vista. */
+@utility scroll-strip {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

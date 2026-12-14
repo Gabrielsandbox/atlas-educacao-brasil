@@ -1,0 +1,23 @@
+[project]
+name = "atlas-pipeline"
+version = "0.1.0"
+description = "Carrega os indicadores do Atlas Educação no Postgres."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# Aplicar o SQL direto no banco (--apply).
+db = ["psycopg[binary]>=3.2"]
+# Extrair da Base dos Dados (BigQuery).
+bd = ["basedosdados>=2.0.0", "pandas>=2.2"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["atlas_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

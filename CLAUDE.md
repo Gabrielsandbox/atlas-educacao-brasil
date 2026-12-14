@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Atlas Educação: a login-gated web app about the Brazilian education market. A news feed (Feed) plus market indicators (Mercado). All UI copy, docs, code comments and commit messages are in Brazilian Portuguese; keep new text in Portuguese.
+
+Stack: Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind v4, Supabase (Postgres, Auth, one Edge Function), and a small Python pipeline that loads indicator data.
+
+## Commands
+
+```bash
+npm run dev              # needs .env.local (copy .env.example)
+npm run lint
+npm run typecheck        # next typegen + tsc; PageProps/LayoutProps come from typegen
+npm test                 # vitest, all tests
+npx vitest run tests/feed.test.ts -t "parseFeed"   # one file / one test
+npm run build
+
+cd pipeline
+.venv/Scripts/python -m pytest -q                              # pipeline tests
+.venv/Scripts/python -m pytest tests/test_pipeline.py::test_literal_escapes_quotes
+.venv/Scripts/python -m atlas_pipeline seed --out ../supabase/seed.sql   # regenerate the seed
+```
+
+There is no local Supabase (no Docker/CLI on this machine). Development runs against the hosted project `xgqtripnkdiszetqghau`, which already has the migration, the seed, the `ingest-feed` function and the cron job applied. Schema changes go through the Supabase MCP connector with that project id; keep `supabase/migrations/` and `supabase/setup/` in step with what you apply.
+
+`next dev` started in the background on Windows leaves an orphan `node ... start-server.js` after the task is stopped. Check the port and stop that PID before starting another.
+
+## Next.js: read the bundled docs first
+
+This Next.js version differs from older ones (see `AGENTS.md`). Before writing Next code, read the relevant guide in `node_modules/next/dist/docs/`. Things that already bit this project:
+
+- `cacheComponents` and `partialPrefetching` are on. Anything that reads cookies, `params` or `searchParams` must render inside `<Suspense>`. Pages are sync shells that pass the `searchParams` promise to an async child.
+- Middleware is `src/proxy.ts` (not `middleware.ts`).
+- `createClient()` in `src/lib/supabase/server.ts` calls `await io()` after `cookies()`. Supabase Auth reads `Date.now()`, and with Partial Prefetching cookies resolve during prefetch prerenders too, so without `io()` every page errors with "unstable value Date.now() while prerendering". Do not remove it.
+- Client components that call `usePathname()` are wrapped in `<Suspense>` with a `*View` fallback that renders the same nav with no active item.
+
+## Architecture
+
+### Auth and data access
+
+- `src/proxy.ts` → `src/lib/supabase/proxy.ts` refreshes the session and does the optimistic redirect to `/entrar`. It is not the security boundary.
+- `getCurrentUser()` (`src/lib/auth.ts`) verifies the token with `getClaims()` and redirects when there is no session. Every function in `src/lib/data/*` and every Server Action calls it first.
+- The database is the real boundary: every table has RLS, nothing is readable by `anon`, reference and feed tables are read-only for `authenticated`, and `saved_stories` is owner-only.
+- The app only ever uses the publishable key. There is no service-role key in the Next app.
+- Display name lives in `user_metadata.full_name`. It is user-editable, so never use it for authorization.
+
+### Market data
+
+Nothing numeric is hardcoded in the UI. The flow is:
+
+`data/curated/atlas.json` → `pipeline` (validates, emits idempotent upsert SQL) → `supabase/seed.sql` → tables `indicators` + `observations` → `src/lib/data/market.ts` → pure helpers in `src/lib/market/*` → section components in `src/components/market/sections/*`.
+
+- An observation is one value per (indicator, territory, year, dimension). `dimension` is free text (`total`, `publica`, `ead`, `anos_iniciais`…).
+- Series have gaps (higher-ed has 2015, 2018, 2020, 2022–2025). Use `previous()` for "the prior point", never `year - 1`, and expect `valueOf()` to return `undefined`.
+- Page headlines are computed from data in `src/lib/market/headlines.ts`. If a number changes in the database, the sentence changes with it.
+- `status` (`oficial`, `aproximado`, `estimativa`, `reconstrucao`) is surfaced in chart footnotes via `statusNote()`.
+- `supabase/seed.sql` is generated. To change a number, edit `atlas.json` and regenerate; CI diffs the two.
+
+### Feed
+
+- `supabase/functions/ingest-feed/` is a Deno Edge Function, excluded from the Next build and from ESLint. It is called by pg_cron every 20 minutes (`supabase/setup/schedule_ingest.sql`), authenticated by a Vault secret checked through `public.verify_ingest_secret()`; it is deployed with JWT verification off.
+- `feed.ts` in that folder is pure logic with no Deno or Node APIs, so `tests/feed.test.ts` imports it directly. Keep it that way. `index.ts` holds the Deno and database code.
+- Articles from different sources become one story when the Jaccard similarity of their title tokens is ≥ 0.42, against stories from the last 72 hours.
+- Feed quirks already handled and tested: Agência Brasil puts the photo in `<imagem-destaque>` and a 1×1 tracking pixel in the description; G1 mixes CDATA and plain text in `<description>` and carries the real summary in `<atom:subtitle>`.
+
+### UI
+
+- Design tokens are in `src/app/globals.css` (`@theme`). The green sidebar is the brand element; chart series colors are a validated colorblind-safe set and are assigned per entity in `src/lib/market/presentation.ts`, not per position.
+- Deltas use neutral ink, not red/green: enrollment going up or down is not good or bad by itself.
+- Every chart sits in `ChartCard`, which requires a `table` with the same data (the Gráfico/Tabela toggle).
+- Do not apply `tabular-nums`: in Schibsted Grotesk it also widens commas and periods.
+- Story images are plain `<img>` through `StoryImage`, which hides failed or tiny images.

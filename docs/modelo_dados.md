@@ -1,28 +1,41 @@
-# Modelo de Dados — Atlas Educação
+# Modelo de dados
 
-## Entidades principais
+O schema está em `supabase/migrations/`. Este documento explica as decisões; a definição exata é o SQL.
 
-### Dimensões
-- **tempo**: ano
-- **territorio**: Brasil, região, UF, município
-- **rede**: pública (federal, estadual, municipal), privada
-- **modalidade**: presencial, EaD, semipresencial
-- **etapa**: creche, pré-escola, fundamental AI/AF, médio, superior, profissional
-- **organizacao_academica**: universidade, centro universitário, faculdade, IF/Cefet (superior)
+## Referência de mercado
 
-### Fatos principais
-- **matriculas**: quantidade por dimensão + ano
-- **ingressantes / concluintes**
-- **ies / escolas / cursos / docentes**
-- **ideb**: nota por etapa + ano + território
-- **financiamento**: valores FUNDEB, FIES etc.
+- **data_sources**: catálogo das fontes (INEP, FNDE, IBGE…).
+- **territories**: `BR` e as 27 unidades da federação.
+- **indicators**: definição de cada indicador (slug, nome, segmento, unidade, fonte).
+- **observations**: um valor por indicador, território, ano e dimensão.
 
-## Pipeline ETL recomendado
+A dimensão é o corte dentro do indicador: `total`, `publica`, `privada`, `ead`, `presencial`, `anos_iniciais` e assim por diante. Um indicador novo ou um corte novo não exige mudança de schema.
 
-1. Extração via Base dos Dados (`basedosdados` Python) ou download oficial INEP.
-2. Transformação: padronização de nomes de colunas, agregações, cálculo de taxas de crescimento e participação.
-3. Carga em DuckDB/PostgreSQL (tabelas particionadas por ano).
-4. Camada semântica para o dashboard (views agregadas).
+Cada observação carrega um `status`:
+
+| Status | Significado |
+|---|---|
+| `oficial` | Valor publicado pela fonte. |
+| `aproximado` | Arredondado ou em ordem de grandeza. |
+| `estimativa` | Projeção da própria fonte, sem fechamento. |
+| `reconstrucao` | Série remontada de notas estatísticas antigas. |
+
+## Feed
+
+- **feed_sources**: feeds RSS lidos pela ingestão.
+- **stories**: um assunto, que agrupa matérias de fontes diferentes sobre o mesmo fato. Tem busca textual em português (`search`).
+- **articles**: uma matéria de uma fonte, ligada ao assunto. A URL é única.
+- **feed_runs**: registro de cada execução da ingestão.
+
+## Usuário
+
+- **saved_stories**: assuntos que o usuário guardou. O nome de exibição fica nos metadados do Supabase Auth.
+
+## Acesso
+
+Todas as tabelas têm RLS. O papel `anon` não lê nada. Usuários autenticados leem os dados de referência e o feed e só alteram os próprios salvos. O pipeline escreve os dados de referência com a conexão direta do Postgres; a Edge Function escreve o feed como `service_role`.
 
 ## Atualização
-- Anual após divulgação oficial do INEP (geralmente final do ano / início do seguinte).
+
+- Indicadores: `data/curated/atlas.json` → pipeline → banco. Os dados do INEP saem uma vez por ano.
+- Feed: a cada 20 minutos, pelo pg_cron.
