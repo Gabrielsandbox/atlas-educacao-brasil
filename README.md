@@ -11,8 +11,7 @@ Sete funções, todas saindo da mesma ficha:
 - **Ações**: o que fazer neste ano, em ordem, com o número que sustenta cada passo.
 - **Marketing**: para quem anunciar, o que dizer, onde e com quanta verba.
 - **Ferramentas**: o que usar no atendimento e no comercial, pelo tamanho da operação.
-- **Feed**: notícias da Agência Brasil e do G1 Educação, agrupadas por assunto, com o briefing da cidade.
-- **Mercado**: panorama, seis recortes nacionais, "Minha escola" e os 5.570 municípios.
+- **Descubra**: a tela inicial, que junta a leitura do dia, o mercado e as notícias. O mercado abre com um mapa do Brasil: passar o mouse em um estado mostra a matrícula por etapa, a parte da rede privada, o tempo integral e a população de 0 a 17 anos. Os seis recortes nacionais e "Minha escola" continuam em páginas próprias, e as notícias da Agência Brasil e do G1 Educação vêm agrupadas por assunto, com o briefing da cidade.
 
 Há também landing pública, planos (a escolha fica registrada; ainda não há cobrança), Salvos, busca e catálogo de fontes. Acesso só com login (Supabase Auth, e-mail e senha).
 

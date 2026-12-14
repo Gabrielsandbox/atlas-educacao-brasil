@@ -9,15 +9,17 @@ import {
   MobileDrawerFallback,
 } from "@/components/shell/mobile-drawer";
 import {
+  RailTip,
   SidebarNav,
   SidebarNavView,
   ThreadLinks,
 } from "@/components/shell/nav";
+import { SidebarToggle } from "@/components/shell/sidebar-toggle";
 import { SpineBand } from "@/components/shell/spine-band";
 import { CommandPalette } from "@/components/shell/command-palette";
 import { UserMenu } from "@/components/shell/user-menu";
 import { getCurrentUser } from "@/lib/auth";
-import { getMemory, getSchool, getThreads } from "@/lib/data/school";
+import { getSchool, getThreads } from "@/lib/data/school";
 import { spineLine } from "@/lib/escola/lugar";
 
 async function CurrentUserMenu() {
@@ -25,44 +27,23 @@ async function CurrentUserMenu() {
   return <UserMenu name={user.name} email={user.email} />;
 }
 
-/** O que o assistente já sabe da escola e as conversas recentes. */
+/** As conversas recentes. No desktop aparecem só as que cabem; a lista inteira fica em /conversas. */
 async function SidebarHistory() {
-  const [memory, threads] = await Promise.all([getMemory(), getThreads()]);
+  const threads = await getThreads();
   return (
-    <div className="flex flex-col gap-5">
-      {memory.turns > 0 &&
-      memory.facts.length + memory.priorities.length > 0 ? (
-        <section aria-labelledby="dossie">
-          <h2 id="dossie" className="px-3 text-sm font-semibold text-chalk">
-            Dossiê
-          </h2>
-          <ul className="mt-1 flex flex-col gap-1 px-3 text-sm text-chalk-2">
-            {memory.facts.slice(0, 4).map((fact) => (
-              <li key={fact}>{fact}</li>
-            ))}
-            {memory.priorities.slice(0, 2).map((priority) => (
-              <li key={priority} className="text-chalk">
-                {priority}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      <section aria-labelledby="conversas">
-        <h2 id="conversas" className="px-3 text-sm font-semibold text-chalk">
-          Conversas
-        </h2>
-        <div className="mt-1">
-          {threads.length === 0 ? (
-            <p className="px-3 text-sm text-chalk-2">
-              As suas perguntas ficam aqui.
-            </p>
-          ) : (
-            <ThreadLinks threads={threads} />
-          )}
-        </div>
-      </section>
-    </div>
+    <section aria-labelledby="conversas" className="flex flex-col lg:min-h-0 lg:flex-1 lg:rail:hidden">
+      <h2 id="conversas" className="flex items-center justify-between px-3 text-sm font-semibold text-chalk">
+        Conversas
+        {threads.length > 0 ? (
+          <Link href="/conversas" className="-my-1 py-1 text-sm font-medium text-chalk-2 hover:text-chalk">
+            Ver todas
+          </Link>
+        ) : null}
+      </h2>
+      <div className="mt-1 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+        {threads.length === 0 ? <p className="px-3 text-sm text-chalk-2">As suas perguntas ficam aqui.</p> : <ThreadLinks threads={threads} />}
+      </div>
+    </section>
   );
 }
 
@@ -71,26 +52,29 @@ function SidebarContent() {
   return (
     <>
       <Link
-        href="/hoje"
-        className="self-start px-2 text-chalk"
-        aria-label="matricula.tech, ir para a tela de hoje"
+        href="/descubra"
+        className="self-start px-2 text-chalk lg:rail:self-center lg:rail:px-0"
+        aria-label="matricula.tech, ir para a Descubra"
       >
-        <Brand />
+        <Brand className="lg:rail:[&>span]:hidden" />
       </Link>
       <Link
         href="/assistente"
-        className="flex h-10 items-center gap-2 rounded-control border border-board-line px-3 text-[15px] font-medium text-chalk hover:bg-board-2"
+        aria-label="Nova conversa"
+        className="group relative flex h-10 items-center gap-2 rounded-control border border-board-line px-3 text-[15px] font-medium text-chalk hover:bg-board-2 lg:rail:size-10 lg:rail:justify-center lg:rail:px-0"
       >
-        <PenLine aria-hidden className="size-[18px] text-giz" />
-        Nova conversa
+        <PenLine aria-hidden className="size-[18px] shrink-0 text-giz" />
+        <span className="lg:rail:hidden">Nova conversa</span>
+        <RailTip>Nova conversa</RailTip>
       </Link>
       {/* usePathname só resolve na requisição: o esqueleto mostra a navegação sem item marcado. */}
       <Suspense fallback={<SidebarNavView pathname={null} />}>
         <SidebarNav />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="lg:flex-1" />}>
         <SidebarHistory />
       </Suspense>
+      <SidebarToggle />
     </>
   );
 }
@@ -121,8 +105,13 @@ async function SchoolSpine() {
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
-      <aside className="scroll-board sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-board px-4 py-6 *:shrink-0 lg:flex">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)] lg:rail:grid-cols-[64px_minmax(0,1fr)]">
+      {/* O menu cabe na altura da tela: nada rola. Só em janela muito baixa a rolagem volta, para nenhum item ficar inalcançável.
+          Recolhido, o conteúdo pode passar da borda: é por onde saem as dicas dos ícones. */}
+      <aside
+        id="menu-lateral"
+        className="scroll-board sticky top-0 z-30 hidden h-dvh flex-col gap-4 overflow-hidden bg-board px-4 py-5 *:shrink-0 lg:flex lg:rail:items-center lg:rail:overflow-visible lg:rail:px-3 [@media(max-height:600px)]:overflow-y-auto"
+      >
         <SidebarContent />
       </aside>
 

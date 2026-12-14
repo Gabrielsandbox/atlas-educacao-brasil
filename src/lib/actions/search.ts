@@ -35,7 +35,7 @@ export async function paletteSearch(query: string): Promise<PaletteResults> {
       return {
         slug: indicator.slug,
         name: indicator.name,
-        href: section ? `/mercado/${section}` : "/mercado",
+        href: section ? `/mercado/${section}` : "/descubra#mercado",
         section: SECTIONS.find((item) => item.slug === section)?.label ?? "Mercado",
       };
     }),

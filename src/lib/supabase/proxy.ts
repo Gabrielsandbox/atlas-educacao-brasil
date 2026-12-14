@@ -18,7 +18,7 @@ const PUBLIC_PATHS = [
 /** Rotas que não fazem sentido para quem já entrou. */
 const SIGNED_OUT_ONLY = ["/entrar", "/criar-conta", "/recuperar-senha"];
 /** Para onde vai quem já entrou. Sem ficha, ela leva ao formulário da instituição. */
-const HOME = "/hoje";
+const HOME = "/descubra";
 
 function matches(pathname: string, paths: string[]): boolean {
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));

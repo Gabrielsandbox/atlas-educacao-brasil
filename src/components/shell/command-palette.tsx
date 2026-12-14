@@ -16,10 +16,12 @@ import {
   Plug,
   School,
   Search,
-  Sun,
   UserRound,
   Wrench,
   type LucideIcon,
+  Compass,
+  Map as MapIcon,
+  MessagesSquare,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -47,7 +49,7 @@ type Command = {
 };
 
 const PLACES: Omit<Command, "group">[] = [
-  { id: "hoje", label: "Hoje", icon: Sun, href: "/hoje" },
+  { id: "descubra", label: "Descubra", detail: "O dia, o mercado e as notícias", icon: Compass, href: "/descubra" },
   {
     id: "assistente",
     label: "Assistente",
@@ -63,13 +65,15 @@ const PLACES: Omit<Command, "group">[] = [
     icon: Wrench,
     href: "/ferramentas",
   },
-  { id: "feed", label: "Feed", icon: Newspaper, href: "/feed" },
+  { id: "noticias", label: "Notícias", detail: "Descubra", icon: Newspaper, href: "/descubra#noticias" },
+  { id: "mapa", label: "Mapa por estado", detail: "Descubra", icon: MapIcon, href: "/descubra#mapa" },
+  { id: "conversas", label: "Conversas", detail: "Assistente", icon: MessagesSquare, href: "/conversas" },
   {
     id: "mercado",
     label: "Mercado",
-    detail: "Panorama",
+    detail: "Descubra",
     icon: ChartNoAxesCombined,
-    href: "/mercado",
+    href: "/descubra#mercado",
   },
   {
     id: "escola",

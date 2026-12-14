@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { SECTIONS } from "@/lib/market/sections";
 
-const TABS = [{ href: "/mercado", label: "Panorama" }, { href: "/mercado/escola", label: "Minha escola" }, ...SECTIONS.map((s) => ({ href: `/mercado/${s.slug}`, label: s.label }))];
+const TABS = [{ href: "/descubra#mercado", label: "Descubra" }, { href: "/mercado/escola", label: "Minha escola" }, ...SECTIONS.map((s) => ({ href: `/mercado/${s.slug}`, label: s.label }))];
 
-/** Abas dos recortes do Mercado. No desktop a barra lateral cumpre esse papel. */
+/** Abas dos recortes do Mercado. A primeira volta para a seção Mercado da Descubra. */
 export function SectionTabsView({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Recortes do mercado" className="scroll-strip -mx-5 mb-6 px-5 lg:hidden">
+    <nav aria-label="Recortes do mercado" className="scroll-strip -mx-5 mb-6 px-5 lg:-mx-10 lg:px-10">
       <ul className="flex w-max gap-1 border-b border-line">
         {TABS.map((tab) => {
           const current = pathname === tab.href;

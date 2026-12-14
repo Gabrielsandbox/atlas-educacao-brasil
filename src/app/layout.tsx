@@ -19,12 +19,19 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: NAME, description: DESCRIPTION },
 };
 
+const SIDEBAR_SCRIPT = `try{if(localStorage.getItem("sidebar")==="rail")document.documentElement.dataset.sidebar="rail"}catch(e){}`;
+
 export const viewport: Viewport = { themeColor: "#0d3a32" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${grotesk.variable} ${news.variable} h-full`}>
-      <body className="min-h-full">{children}</body>
+    // O script abaixo põe data-sidebar no <html> antes da hidratação; por isso o aviso é suprimido só neste elemento.
+    <html lang="pt-BR" className={`${grotesk.variable} ${news.variable} h-full`} suppressHydrationWarning>
+      <body className="min-h-full">
+        {/* Repõe o menu recolhido antes da primeira pintura, para a tela não piscar aberta. */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+        {children}
+      </body>
     </html>
   );
 }

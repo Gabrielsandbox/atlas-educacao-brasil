@@ -8,10 +8,21 @@ import { latestYear, previous, seriesOf, share, valueOf } from "@/lib/market/ser
 import { buildSnapshot } from "@/lib/market/snapshot";
 
 import { KpiStrip } from "../kpi-strip";
-import { NoData, PageHeader } from "../market-ui";
+import { NoData } from "../market-ui";
 import { SnapshotList } from "../snapshot-list";
 
-export async function Panorama() {
+/** Cabeçalho da seção dentro da Descubra: título de segundo nível, com a frase calculada dos dados. */
+function Heading({ headline }: { headline?: string }) {
+  return (
+    <header className="mb-6">
+      <h2 className="text-sm font-semibold text-brand-strong">Mercado</h2>
+      {headline ? <p className="mt-1 max-w-3xl font-serif text-[2rem] leading-[1.15] font-medium text-ink text-balance">{headline}</p> : null}
+    </header>
+  );
+}
+
+/** O mercado em números. `children` entra logo depois dos indicadores: é onde a Descubra põe o mapa. */
+export async function Panorama({ children }: { children?: React.ReactNode }) {
   const rows = await getObservations([
     "matriculas_basica",
     "matriculas_superior",
@@ -23,7 +34,7 @@ export async function Panorama() {
 
   const basicaYear = latestYear(rows, "matriculas_basica");
   const superiorYear = latestYear(rows, "matriculas_superior");
-  if (!basicaYear || !superiorYear) return <><PageHeader title="Panorama" /><NoData what="mercado" /></>;
+  if (!basicaYear || !superiorYear) return <><Heading /><NoData what="mercado" />{children}</>;
 
   const basica = valueOf(rows, { indicator: "matriculas_basica", year: basicaYear })!;
   const basicaPrior = previous(rows, { indicator: "matriculas_basica", year: basicaYear });
@@ -43,8 +54,7 @@ export async function Panorama() {
 
   return (
     <>
-      <PageHeader
-        title="Panorama"
+      <Heading
         headline={panoramaHeadline(
           { latest: basica, previous: basicaPrior?.value },
           { latest: superior, previous: superiorPrior?.value, isRecord },
@@ -77,6 +87,8 @@ export async function Panorama() {
           },
         ]}
       />
+
+      {children ? <div className="mt-6">{children}</div> : null}
 
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <ChartCard

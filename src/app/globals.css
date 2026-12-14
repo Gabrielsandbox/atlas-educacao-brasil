@@ -56,6 +56,9 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Menu lateral recolhido: o atributo fica no <html> e vale só no desktop (use como lg:rail:...). */
+@custom-variant rail (html[data-sidebar="rail"] &);
+
 @layer base {
   html {
     color-scheme: light;

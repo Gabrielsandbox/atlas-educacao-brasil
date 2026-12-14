@@ -33,7 +33,7 @@ export async function saveProfile(_previous: FormState, form: FormData): Promise
 
   // A ficha muda a leitura inteira: lugar, ações, marketing, ferramentas e o resumo no topo.
   revalidatePath("/", "layout");
-  if (!existing) redirect("/hoje");
+  if (!existing) redirect("/descubra");
   return { message: "Ficha salva.", values: input };
 }
 
