@@ -9,7 +9,7 @@ export default function NewPasswordPage() {
   return (
     <>
       <AuthHeader title="Criar uma senha nova" />
-      <NewPasswordForm doneHref="/" />
+      <NewPasswordForm doneHref="/assistente" />
     </>
   );
 }

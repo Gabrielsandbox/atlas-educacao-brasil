@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth";
-import { safeNextPath } from "@/lib/navigation";
+import { HOME_PATH, safeNextPath } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = {
@@ -98,7 +98,7 @@ export async function signUp(_previous: FormState, form: FormData): Promise<Form
     return { message: `Enviamos um link de confirmação para ${parsed.data.email}. Abra-o para entrar.` };
   }
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(HOME_PATH);
 }
 
 export async function requestPasswordReset(_previous: FormState, form: FormData): Promise<FormState> {

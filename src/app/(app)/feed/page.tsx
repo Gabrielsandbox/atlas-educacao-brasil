@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Briefing } from "@/components/feed/briefing";
 import { LeadStory, StoryGrid, StoryGridSkeleton } from "@/components/feed/story-card";
 import { PageHeader } from "@/components/market/market-ui";
 import { SnapshotList } from "@/components/market/snapshot-list";
@@ -10,12 +11,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
 import { PAGE_SIZE, TOPICS, getLastFeedRun, getStories, isTopic } from "@/lib/data/feed";
 import { getObservations } from "@/lib/data/market";
+import { getSchool } from "@/lib/data/school";
 import { formatRelative } from "@/lib/format";
 import { SNAPSHOT_INDICATORS, buildSnapshot } from "@/lib/market/snapshot";
 
 export const metadata: Metadata = { title: "Feed" };
 
-type Props = PageProps<"/">;
+type Props = PageProps<"/feed">;
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -23,8 +25,8 @@ function first(value: string | string[] | undefined): string | undefined {
 
 async function TopicTabs({ searchParams }: Props) {
   const tema = first((await searchParams).tema);
-  const tabs = [{ href: "/", label: "Tudo", active: !isTopic(tema) }].concat(
-    TOPICS.map((topic) => ({ href: `/?tema=${topic.slug}`, label: topic.label, active: tema === topic.slug })),
+  const tabs = [{ href: "/feed", label: "Tudo", active: !isTopic(tema) }].concat(
+    TOPICS.map((topic) => ({ href: `/feed?tema=${topic.slug}`, label: topic.label, active: tema === topic.slug })),
   );
   return (
     <nav aria-label="Tema" className="scroll-strip -mx-5 mb-6 px-5">
@@ -65,28 +67,33 @@ async function Stories({ searchParams }: Props) {
   const antes = first(params.antes);
   const before = antes && !Number.isNaN(Date.parse(antes)) ? new Date(antes).toISOString() : undefined;
 
-  const stories = await getStories({ topic, before });
+  const [stories, school] = await Promise.all([getStories({ topic, before }), getSchool()]);
   const now = new Date();
+  // O briefing da escola abre só a primeira página do feed completo.
+  const briefing = school && !topic && !before ? <Briefing school={school} stories={stories} /> : null;
 
   if (stories.length === 0) {
     if (before) {
       return (
-        <EmptyState title="Você chegou ao fim" action={<Link href={topic ? `/?tema=${topic}` : "/"} className={buttonClass("secondary")}>Voltar às mais recentes</Link>}>
+        <EmptyState title="Você chegou ao fim" action={<Link href={topic ? `/feed?tema=${topic}` : "/feed"} className={buttonClass("secondary")}>Voltar às mais recentes</Link>}>
           Não há notícias mais antigas que estas.
         </EmptyState>
       );
     }
     if (topic) {
       return (
-        <EmptyState title="Nada neste tema por enquanto" action={<Link href="/" className={buttonClass("secondary")}>Ver todas as notícias</Link>}>
+        <EmptyState title="Nada neste tema por enquanto" action={<Link href="/feed" className={buttonClass("secondary")}>Ver todas as notícias</Link>}>
           Quando sair uma matéria sobre o tema, ela aparece aqui.
         </EmptyState>
       );
     }
     return (
-      <EmptyState title="O feed ainda está vazio">
+      <div className="flex flex-col gap-5">
+        {briefing}
+        <EmptyState title="O feed ainda está vazio">
         A coleta de notícias da Agência Brasil e do G1 roda a cada 20 minutos. As primeiras matérias aparecem aqui depois da próxima rodada.
-      </EmptyState>
+        </EmptyState>
+      </div>
     );
   }
 
@@ -94,15 +101,16 @@ async function Stories({ searchParams }: Props) {
   const lead = before ? null : stories[0];
   const rest = before ? stories : stories.slice(1);
   const last = stories[stories.length - 1];
-  const olderHref = `/?${new URLSearchParams({ ...(topic ? { tema: topic } : {}), antes: last.publishedAt })}`;
+  const olderHref = `/feed?${new URLSearchParams({ ...(topic ? { tema: topic } : {}), antes: last.publishedAt })}`;
 
   return (
     <div className="flex flex-col gap-5">
+      {briefing}
       {lead ? <LeadStory story={lead} now={now} /> : null}
       <StoryGrid stories={rest} now={now} />
       <div className="flex justify-center gap-3 pt-3">
         {before ? (
-          <Link href={topic ? `/?tema=${topic}` : "/"} className={buttonClass("secondary")}>
+          <Link href={topic ? `/feed?tema=${topic}` : "/feed"} className={buttonClass("secondary")}>
             Voltar às mais recentes
           </Link>
         ) : null}

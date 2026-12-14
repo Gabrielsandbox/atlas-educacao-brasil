@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Atlas Educação: a login-gated web app about the Brazilian education market. A news feed (Feed) plus market indicators (Mercado). All UI copy, docs, code comments and commit messages are in Brazilian Portuguese; keep new text in Portuguese.
+Atlas Educação: a login-gated web app for people who run a school in Brazil. Seven functions come out of one institution profile ("a leitura da escola"): Assistente, Lugar, Ações, Marketing, Ferramentas, Feed and Mercado. `/` is a public landing page; everything else needs a session. All UI copy, docs, code comments and commit messages are in Brazilian Portuguese; keep new text in Portuguese.
 
 Stack: Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind v4, Supabase (Postgres, Auth, one Edge Function), and a small Python pipeline that loads indicator data.
 
@@ -47,9 +47,20 @@ This Next.js version differs from older ones (see `AGENTS.md`). Before writing N
 - The app only ever uses the publishable key. There is no service-role key in the Next app.
 - Display name lives in `user_metadata.full_name`. It is user-editable, so never use it for authorization.
 
+### The school reading (`src/lib/escola/`)
+
+The product logic came from the Grok-built prototype (it was the TanStack app on `main` before this rewrite) and was ported as is. Treat the rules and the Portuguese copy in these files as the owner's domain decisions: fix bugs, do not rewrite the reasoning.
+
+- `account.ts` (profile shape, option lists, plans), `lugar.ts`, `acoes.ts`, `marketing.ts`, `ferramentas.ts`, `memory.ts`, `fontes.ts`, `agent.prompt.ts` are pure. `territorio.ts` and `lugar.ts` import `src/data/territorio.json` (1.1 MB, 5,570 municipalities) and are marked `server-only`; never import them from a client component. Vitest aliases `server-only` to a stub.
+- `getSchool()` in `src/lib/data/school.ts` builds the whole reading (place, actions, marketing plan, tools) once per request from the profile and the agent memory. The four views in `src/components/escola/views.tsx` only render it. `requireSchool()` redirects to `/instituicao` when there is no profile.
+- `atlas-data.ts` is a static copy of the national figures used by the rules and by the analyst's dossier. The database is loaded from `data/curated/atlas.json`. `tests/escola.test.ts` fails if the two diverge, so a number change must be made in both.
+- The assistant (`src/lib/actions/agent.ts`) makes two xAI calls per question: `learn` updates the memory, then the answer is generated with the profile, the reading, the dossier and the latest stories in the system prompt. The reply must end with `Fontes:` and `Seguir:` lines, parsed by `splitReply`. Without `XAI_API_KEY` it returns a clear "not configured" error. Threads are rows in `chat_threads` with a jsonb `messages` array.
+- User-owned tables (`institution_profiles`, `plan_intents`, `agent_memory`, `chat_threads`, `saved_stories`) are owner-only by RLS, keyed by `auth.uid()`.
+- Plans only record an intent (`plan_intents`, status `aguardando_provedor`). There is no payment provider.
+
 ### Market data
 
-Nothing numeric is hardcoded in the UI. The flow is:
+Nothing numeric is hardcoded in the Mercado UI. The flow is:
 
 `data/curated/atlas.json` → `pipeline` (validates, emits idempotent upsert SQL) → `supabase/seed.sql` → tables `indicators` + `observations` → `src/lib/data/market.ts` → pure helpers in `src/lib/market/*` → section components in `src/components/market/sections/*`.
 

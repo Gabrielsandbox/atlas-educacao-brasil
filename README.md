@@ -1,17 +1,26 @@
 # Atlas Educação
 
-O mercado de educação no Brasil em um app: as notícias do dia e os números de matrícula, qualidade e financiamento, com a fonte de cada número.
+O que muda a matrícula da sua escola: o censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
 
-- **Feed**: notícias da Agência Brasil e do G1 Educação, agrupadas por assunto, com busca, filtro por tema e Salvos.
-- **Mercado**: panorama e seis recortes (educação básica, ensino superior, profissional, qualidade, financiamento e território).
-- **Fontes**: catálogo das bases que alimentam os indicadores.
-- Acesso só com login (Supabase Auth, e-mail e senha).
+Sete funções, todas saindo da mesma ficha:
+
+- **Assistente**: analista com memória do que você conta sobre a escola (modelo da xAI).
+- **Lugar**: pessoas na idade e matrículas, na cidade e no estado.
+- **Ações**: o que fazer neste ano, em ordem, com o número que sustenta cada passo.
+- **Marketing**: para quem anunciar, o que dizer, onde e com quanta verba.
+- **Ferramentas**: o que usar no atendimento e no comercial, pelo tamanho da operação.
+- **Feed**: notícias da Agência Brasil e do G1 Educação, agrupadas por assunto, com o briefing da cidade.
+- **Mercado**: panorama, seis recortes nacionais, "Minha escola" e os 5.570 municípios.
+
+Há também landing pública, planos (a escolha fica registrada; ainda não há cobrança), Salvos, busca e catálogo de fontes. Acesso só com login (Supabase Auth, e-mail e senha).
 
 ## Como o projeto está organizado
 
 | Pasta | O que tem |
 |---|---|
 | `src/` | App Next.js (App Router, TypeScript, Tailwind). |
+| `src/lib/escola/` | A leitura da escola: regras de lugar, ações, marketing e ferramentas, e o prompt do analista. |
+| `src/data/` | Recorte municipal (Censo Escolar 2024 e Censo Demográfico 2022) e coorte da PNAD. |
 | `supabase/migrations/` | Schema do Postgres, privilégios e RLS. |
 | `supabase/functions/ingest-feed/` | Edge Function que lê os feeds RSS e grava as notícias. |
 | `supabase/setup/` | SQL que agenda a ingestão (roda uma vez por projeto). |
@@ -34,7 +43,7 @@ Outros comandos: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build
 
 ## Preparar o Supabase
 
-1. Aplique `supabase/migrations/20261212140000_initial_schema.sql`.
+1. Aplique as migrations de `supabase/migrations/`, na ordem do nome.
 2. Carregue os dados de referência: rode `supabase/seed.sql`.
 3. Faça o deploy da Edge Function `ingest-feed` com a verificação de JWT desligada (`--no-verify-jwt`). A função se autentica por um segredo próprio, guardado no Vault.
 4. Rode `supabase/setup/schedule_ingest.sql`, trocando `<project-ref>` pelo ref do projeto. Ele cria o segredo e agenda a ingestão a cada 20 minutos.
@@ -61,4 +70,4 @@ A extração da Base dos Dados exige `gcloud auth application-default login` e `
 
 ## Publicação
 
-O app é um projeto Next.js padrão: importe o repositório na Vercel e defina as variáveis de `.env.example`.
+O app é um projeto Next.js padrão: importe o repositório na Vercel e defina as variáveis de `.env.example`. O assistente só responde com `XAI_API_KEY` definida no servidor.

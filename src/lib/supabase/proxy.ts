@@ -3,10 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/env";
 
-/** Rotas abertas a quem não entrou. Todo o resto exige sessão. */
+/** Rotas abertas a quem não entrou. Todo o resto exige sessão. A landing ("/") também é aberta. */
 const PUBLIC_PATHS = ["/entrar", "/criar-conta", "/recuperar-senha", "/auth"];
 /** Rotas que não fazem sentido para quem já entrou. */
 const SIGNED_OUT_ONLY = ["/entrar", "/criar-conta", "/recuperar-senha"];
+/** Para onde vai quem já entrou. Sem ficha, o assistente leva ao formulário da instituição. */
+const HOME = "/assistente";
 
 function matches(pathname: string, paths: string[]): boolean {
   return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -48,11 +50,11 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  if (!signedIn && !matches(pathname, PUBLIC_PATHS)) {
-    return redirectTo("/entrar", pathname === "/" ? undefined : pathname + request.nextUrl.search);
+  if (!signedIn && pathname !== "/" && !matches(pathname, PUBLIC_PATHS)) {
+    return redirectTo("/entrar", pathname + request.nextUrl.search);
   }
-  if (signedIn && matches(pathname, SIGNED_OUT_ONLY)) {
-    return redirectTo("/");
+  if (signedIn && (pathname === "/" || matches(pathname, SIGNED_OUT_ONLY))) {
+    return redirectTo(HOME);
   }
   return response;
 }

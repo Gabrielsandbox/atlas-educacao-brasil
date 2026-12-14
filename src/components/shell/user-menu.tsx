@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, UserRound } from "lucide-react";
+import { CreditCard, LogOut, School, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -63,6 +63,14 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
             <p className="truncate text-sm text-ink-3">{email}</p>
           </div>
           <div className="pt-1.5">
+            <Link href="/instituicao" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
+              <School aria-hidden className="size-4 text-ink-3" />
+              Instituição
+            </Link>
+            <Link href="/planos" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
+              <CreditCard aria-hidden className="size-4 text-ink-3" />
+              Planos
+            </Link>
             <Link href="/conta" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
               <UserRound aria-hidden className="size-4 text-ink-3" />
               Conta

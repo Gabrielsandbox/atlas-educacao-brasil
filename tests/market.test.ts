@@ -133,9 +133,10 @@ describe("manchetes", () => {
 describe("safeNextPath", () => {
   it("só aceita caminhos internos", () => {
     expect(safeNextPath("/mercado/basica?ano=2024")).toBe("/mercado/basica?ano=2024");
-    expect(safeNextPath("https://evil.example")).toBe("/");
-    expect(safeNextPath("//evil.example")).toBe("/");
-    expect(safeNextPath("/\\evil.example")).toBe("/");
-    expect(safeNextPath(undefined)).toBe("/");
+    expect(safeNextPath("https://evil.example")).toBe("/assistente");
+    expect(safeNextPath("//evil.example")).toBe("/assistente");
+    expect(safeNextPath("/\\evil.example")).toBe("/assistente");
+    expect(safeNextPath(undefined)).toBe("/assistente");
+    expect(safeNextPath("/")).toBe("/assistente");
   });
 });

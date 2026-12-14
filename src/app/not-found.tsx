@@ -8,7 +8,7 @@ export default function NotFound() {
       <h1 className="font-serif text-4xl font-medium text-ink">Página não encontrada</h1>
       <p className="mt-3 max-w-md text-ink-2">O endereço pode ter mudado ou nunca ter existido.</p>
       <Link href="/" className={buttonClass("primary", "mt-6")}>
-        Ir para o feed
+        Ir para o início
       </Link>
     </main>
   );

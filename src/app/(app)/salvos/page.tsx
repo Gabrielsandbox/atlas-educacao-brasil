@@ -14,7 +14,7 @@ async function Saved() {
   const stories = await getStories({ savedOnly: true, limit: 100 });
   if (stories.length === 0) {
     return (
-      <EmptyState title="Nada salvo ainda" action={<Link href="/" className={buttonClass("primary")}>Ir para o feed</Link>}>
+      <EmptyState title="Nada salvo ainda" action={<Link href="/feed" className={buttonClass("primary")}>Ir para o feed</Link>}>
         Use o marcador em qualquer notícia do feed para guardá-la aqui.
       </EmptyState>
     );

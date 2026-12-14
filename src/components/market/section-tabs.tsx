@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { SECTIONS } from "@/lib/market/sections";
 
-const TABS = [{ href: "/mercado", label: "Panorama" }, ...SECTIONS.map((s) => ({ href: `/mercado/${s.slug}`, label: s.label }))];
+const TABS = [{ href: "/mercado", label: "Panorama" }, { href: "/mercado/escola", label: "Minha escola" }, ...SECTIONS.map((s) => ({ href: `/mercado/${s.slug}`, label: s.label }))];
 
 /** Abas dos recortes do Mercado. No desktop a barra lateral cumpre esse papel. */
 export function SectionTabsView({ pathname }: { pathname: string | null }) {

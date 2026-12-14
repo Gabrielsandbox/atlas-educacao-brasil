@@ -1,57 +1,81 @@
 "use client";
 
-import { BookOpen, Bookmark, ChartNoAxesCombined, Newspaper, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  Bookmark,
+  ChartNoAxesCombined,
+  ListChecks,
+  MapPin,
+  Megaphone,
+  MessageSquareText,
+  Newspaper,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import { cn } from "@/lib/cn";
+import type { ThreadSummary } from "@/lib/data/school";
 import { SECTIONS } from "@/lib/market/sections";
 
 type Item = { href: string; label: string; icon: LucideIcon; children?: { href: string; label: string }[] };
 
-export const NAV_ITEMS: Item[] = [
-  { href: "/", label: "Feed", icon: Newspaper },
+/** As sete funções da leitura da escola, na ordem do protótipo. */
+const FUNCTIONS: Item[] = [
+  { href: "/assistente", label: "Assistente", icon: MessageSquareText },
+  { href: "/lugar", label: "Lugar", icon: MapPin },
+  { href: "/acoes", label: "Ações", icon: ListChecks },
+  { href: "/marketing", label: "Marketing", icon: Megaphone },
+  { href: "/ferramentas", label: "Ferramentas", icon: Wrench },
+  { href: "/feed", label: "Feed", icon: Newspaper },
   {
     href: "/mercado",
     label: "Mercado",
     icon: ChartNoAxesCombined,
-    children: SECTIONS.map((section) => ({ href: `/mercado/${section.slug}`, label: section.label })),
+    children: [
+      { href: "/mercado/escola", label: "Minha escola" },
+      ...SECTIONS.map((section) => ({ href: `/mercado/${section.slug}`, label: section.label })),
+    ],
   },
+];
+
+const LIBRARY: Item[] = [
   { href: "/salvos", label: "Salvos", icon: Bookmark },
   { href: "/fontes", label: "Fontes", icon: BookOpen },
 ];
 
 function isActive(pathname: string | null, href: string, exact = false): boolean {
   if (pathname === null) return false;
-  if (href === "/" || exact) return pathname === href;
+  if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Navegação lateral. `pathname` nulo é o estado do esqueleto: nada marcado. */
-export function SidebarNavView({ pathname }: { pathname: string | null }) {
+function NavList({ items, pathname }: { items: Item[]; pathname: string | null }) {
   return (
-    <nav aria-label="Principal" className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ href, label, icon: Icon, children }) => {
-        const sectionOpen = isActive(pathname, href);
+    <ul className="flex flex-col gap-0.5">
+      {items.map(({ href, label, icon: Icon, children }) => {
+        const open = isActive(pathname, href);
         const current = isActive(pathname, href, Boolean(children));
         return (
-          <div key={href}>
+          <li key={href}>
             <Link
               href={href}
               aria-current={current ? "page" : undefined}
               className={cn(
                 "relative flex h-10 items-center gap-3 rounded-control px-3 text-[15px] font-medium transition-colors",
-                current ? "bg-board-2 text-chalk" : "text-chalk-2 hover:bg-board-2 hover:text-chalk",
+                current || (open && children) ? "bg-board-2 text-chalk" : "text-chalk-2 hover:bg-board-2 hover:text-chalk",
               )}
             >
               {current ? <span aria-hidden className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-giz" /> : null}
               <Icon aria-hidden className="size-[18px]" />
               {label}
             </Link>
-            {children ? (
+            {/* Os recortes do Mercado só abrem dentro do Mercado, para a lista não tomar a barra. */}
+            {children && open ? (
               <ul className="mt-1 mb-2 ml-[21px] flex flex-col border-l border-board-line">
                 {children.map((child) => {
-                  const childCurrent = sectionOpen && isActive(pathname, child.href);
+                  const childCurrent = isActive(pathname, child.href);
                   return (
                     <li key={child.href}>
                       <Link
@@ -59,9 +83,7 @@ export function SidebarNavView({ pathname }: { pathname: string | null }) {
                         aria-current={childCurrent ? "page" : undefined}
                         className={cn(
                           "-ml-px flex h-8 items-center border-l pl-4 text-sm transition-colors",
-                          childCurrent
-                            ? "border-giz font-medium text-chalk"
-                            : "border-transparent text-chalk-2 hover:text-chalk",
+                          childCurrent ? "border-giz font-medium text-chalk" : "border-transparent text-chalk-2 hover:text-chalk",
                         )}
                       >
                         {child.label}
@@ -71,9 +93,19 @@ export function SidebarNavView({ pathname }: { pathname: string | null }) {
                 })}
               </ul>
             ) : null}
-          </div>
+          </li>
         );
       })}
+    </ul>
+  );
+}
+
+/** Navegação lateral. `pathname` nulo é o estado do esqueleto: nada marcado. */
+export function SidebarNavView({ pathname }: { pathname: string | null }) {
+  return (
+    <nav aria-label="Principal" className="flex flex-col gap-5">
+      <NavList items={FUNCTIONS} pathname={pathname} />
+      <NavList items={LIBRARY} pathname={pathname} />
     </nav>
   );
 }
@@ -82,34 +114,30 @@ export function SidebarNav() {
   return <SidebarNavView pathname={usePathname()} />;
 }
 
-/** Barra inferior do celular: os quatro destinos principais. */
-export function MobileNavView({ pathname }: { pathname: string | null }) {
+/** Conversas recentes. A atual vem do endereço (?t=), que muda sem recarregar a tela. */
+export function ThreadLinks({ threads }: { threads: ThreadSummary[] }) {
+  const pathname = usePathname();
+  const current = useSearchParams().get("t");
   return (
-    <nav
-      aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-    >
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const current = isActive(pathname, href);
+    <ul className="flex flex-col">
+      {threads.map((thread) => {
+        const on = pathname === "/assistente" && current === thread.id;
         return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={current ? "page" : undefined}
-            className={cn(
-              "flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium",
-              current ? "text-brand-strong" : "text-ink-3",
-            )}
-          >
-            <Icon aria-hidden className="size-5" />
-            {label}
-          </Link>
+          <li key={thread.id}>
+            <Link
+              href={`/assistente?t=${thread.id}`}
+              aria-current={on ? "page" : undefined}
+              title={thread.title}
+              className={cn(
+                "block truncate rounded-control px-3 py-1.5 text-sm transition-colors",
+                on ? "bg-board-2 text-chalk" : "text-chalk-2 hover:bg-board-2 hover:text-chalk",
+              )}
+            >
+              {thread.title}
+            </Link>
+          </li>
         );
       })}
-    </nav>
+    </ul>
   );
-}
-
-export function MobileNav() {
-  return <MobileNavView pathname={usePathname()} />;
 }

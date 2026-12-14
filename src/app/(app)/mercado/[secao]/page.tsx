@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Section({ params, searchParams }: Props) {
   const { secao } = await params;
   if (!isSection(secao)) notFound();
-  const { ano, ordem } = await searchParams;
+  const { ano, ordem, q } = await searchParams;
 
   switch (secao) {
     case "basica":
@@ -39,7 +39,7 @@ async function Section({ params, searchParams }: Props) {
     case "financiamento":
       return <Financiamento />;
     case "territorio":
-      return <Territorio ordem={ordem} />;
+      return <Territorio ordem={ordem} q={q} />;
   }
 }
 
