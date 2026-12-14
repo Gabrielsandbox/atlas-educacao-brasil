@@ -32,7 +32,7 @@ const EXAMPLE: Profile = {
 
 const STEPS = [
   { title: "Preencha a ficha", text: "Segmento, etapa e cidade. Dois minutos. Matrícula, mensalidade e ocupação são opcionais e deixam a leitura mais precisa." },
-  { title: "Receba a leitura", text: "O Atlas cruza a ficha com o censo do seu município e devolve o lugar, as ações do ano, o plano de anúncio e as ferramentas." },
+  { title: "Receba a leitura", text: "A matricula.tech cruza a ficha com o censo do seu município e devolve o lugar, as ações do ano, o plano de anúncio e as ferramentas." },
   { title: "Pergunte ao analista", text: "Ele já leu a ficha e a leitura. O que você contar sobre a escola fica na memória e muda a próxima resposta." },
 ];
 
@@ -140,7 +140,7 @@ export default function LandingPage() {
             O que muda a matrícula da sua escola.
           </h1>
           <p className="rise mx-auto mt-6 max-w-2xl text-lg text-chalk-2 [animation-delay:80ms]">
-            O censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição. Para quem decide dentro de uma escola, uma rede ou uma mantenedora.
+            O hub de tecnologia para quem trabalha com matrículas no Brasil. O censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
           </p>
           <div className="rise mt-8 flex flex-wrap justify-center gap-3 [animation-delay:160ms]">
             <Link href="/criar-conta" className="flex h-12 items-center rounded-control bg-giz px-6 font-semibold text-ink transition hover:brightness-95">
@@ -231,7 +231,7 @@ export default function LandingPage() {
 
       <footer>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-sm text-ink-3">
-          <p>Atlas Educação</p>
+          <p>matricula.tech</p>
           <p>Dados oficiais agregados do INEP, MEC, FNDE e IBGE.</p>
         </div>
       </footer>

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Atlas Educação: a login-gated web app for people who run a school in Brazil. Seven functions come out of one institution profile ("a leitura da escola"): Assistente, Lugar, Ações, Marketing, Ferramentas, Feed and Mercado. `/` is a public landing page; everything else needs a session. All UI copy, docs, code comments and commit messages are in Brazilian Portuguese; keep new text in Portuguese.
+matricula.tech (formerly Atlas Educação): a login-gated web app positioned as the technology hub for people who work with school enrollment in Brazil. The product name is always written lowercase, like the domain. The repository, the Vercel project, the feed User-Agent and internal identifiers (`atlas.json`, `atlas-data.ts`, `askAtlas`) still carry the old name; do not rename them as part of unrelated work. Seven functions come out of one institution profile ("a leitura da escola"): Assistente, Lugar, Ações, Marketing, Ferramentas, Feed and Mercado. `/` is a public landing page; everything else needs a session. All UI copy, docs, code comments and commit messages are in Brazilian Portuguese; keep new text in Portuguese.
 
 Stack: Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind v4, Supabase (Postgres, Auth, one Edge Function), and a small Python pipeline that loads indicator data.
 

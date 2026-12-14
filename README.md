@@ -1,6 +1,8 @@
-# Atlas Educação
+# matricula.tech
 
-O que muda a matrícula da sua escola: o censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
+O hub de tecnologia para quem trabalha com matrículas no Brasil: o censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
+
+O produto se chamava Atlas Educação. O repositório, o projeto na Vercel e alguns nomes internos (como `atlas.json` e `askAtlas`) ainda usam o nome antigo.
 
 Sete funções, todas saindo da mesma ficha:
 

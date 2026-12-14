@@ -16,7 +16,7 @@ async function Form() {
       {profile ? (
         <Link href="/hoje" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong underline-offset-4 hover:underline">
           <ArrowLeft aria-hidden className="size-4" />
-          Voltar ao Atlas
+          Voltar ao início
         </Link>
       ) : (
         <p className="mb-2 text-sm font-semibold text-brand-strong">Último passo antes de entrar</p>

@@ -151,10 +151,10 @@ export function ChatScreen({ threadId: initialThreadId, initialMessages, starter
           ) : (
             <article key={index}>
               <p className="flex items-center gap-2 text-sm font-semibold text-brand-strong">
-                <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-board text-giz">
+                <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-board text-chalk">
                   <BrandMark className="size-3.5" />
                 </span>
-                Atlas
+                Analista
               </p>
               <Answer text={message.content} />
               {message.sources.length > 0 ? (

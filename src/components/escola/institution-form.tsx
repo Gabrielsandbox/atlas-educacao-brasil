@@ -131,7 +131,7 @@ export function InstitutionForm({ profile, editing }: { profile: Profile; editin
         </div>
       </fieldset>
 
-      <SubmitButton className="mt-2 h-11 w-full">{editing ? "Salvar ficha" : "Entrar no Atlas"}</SubmitButton>
+      <SubmitButton className="mt-2 h-11 w-full">{editing ? "Salvar ficha" : "Salvar e entrar"}</SubmitButton>
     </form>
   );
 }

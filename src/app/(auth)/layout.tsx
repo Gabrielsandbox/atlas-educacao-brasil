@@ -20,10 +20,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <div>
           <ChalkSketch />
           <p className="mt-10 max-w-md font-serif text-[2rem] leading-[1.15] font-medium">
-            As notícias e os números da educação brasileira, no mesmo lugar.
+            O hub de tecnologia para quem trabalha com matrículas no Brasil.
           </p>
           <p className="mt-4 max-w-md text-chalk-2">
-            Matrículas, qualidade e financiamento da creche à pós-graduação, com a fonte de cada número.
+            O censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
           </p>
         </div>
         <p className="text-sm text-chalk-2">Dados do INEP, MEC, FNDE e IBGE.</p>
@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
 
       <main className="flex flex-col items-center justify-center bg-surface px-6 py-12">
         <div className="w-full max-w-sm">
-          <Brand className="mb-10 text-ink lg:hidden [&>svg]:text-brand" />
+          <Brand onLight className="mb-10 text-ink lg:hidden" />
           {children}
         </div>
       </main>

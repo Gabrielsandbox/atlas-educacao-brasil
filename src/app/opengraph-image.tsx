@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Atlas Educação: o que muda a matrícula da sua escola";
+export const alt = "matricula.tech: o hub de tecnologia para quem trabalha com matrículas no Brasil";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Imagem de compartilhamento: a marca, a promessa e as fontes, no verde do quadro. */
+/** Imagem de compartilhamento: a marca, a promessa e o posicionamento, no verde do quadro. */
 export default function OpenGraphImage() {
   return new ImageResponse(
     (
@@ -21,16 +21,18 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34 }}>
-          <svg width="52" height="52" viewBox="0 0 32 32" fill="none" stroke="#f3c64b" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
-            <path d="M16 5.5 26.5 16 16 26.5 5.5 16Z" />
-            <path d="M16 5.5v21M5.5 16h21" opacity="0.55" />
-          </svg>
-          Atlas Educação
+          <svg width="56" height="56" viewBox="0 0 32 32" fill="none">
+          <path d="M6.5 22.5v-8.75a3.75 3.75 0 0 1 7.5 0v8.75m0-8.75a3.75 3.75 0 0 1 7.5 0v8.75" stroke="#eef4f1" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="25.6" cy="21.6" r="2" fill="#f3c64b" />
+        </svg>
+          <div style={{ display: "flex", fontWeight: 600, letterSpacing: -1 }}>
+            matricula<span style={{ color: "#f3c64b" }}>.</span>tech
+          </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 84, lineHeight: 1.04, letterSpacing: -2, maxWidth: 940 }}>O que muda a matrícula da sua escola.</div>
           <div style={{ fontSize: 30, color: "#a9c2ba", maxWidth: 900 }}>
-            O censo do seu município, as notícias do dia e um analista que conhece a ficha da instituição.
+            O hub de tecnologia para quem trabalha com matrículas no Brasil.
           </div>
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#a9c2ba" }}>Dados do INEP, MEC, FNDE e IBGE</div>

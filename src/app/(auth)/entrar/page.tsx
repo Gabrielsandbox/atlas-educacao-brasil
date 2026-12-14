@@ -16,7 +16,7 @@ async function Form({ searchParams }: Pick<PageProps<"/entrar">, "searchParams">
 export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
   return (
     <>
-      <AuthHeader title="Entrar no Atlas" />
+      <AuthHeader title="Entrar na matricula.tech" />
       <Suspense fallback={<SignInForm />}>
         <Form searchParams={searchParams} />
       </Suspense>

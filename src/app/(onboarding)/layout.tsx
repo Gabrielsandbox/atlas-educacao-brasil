@@ -16,7 +16,7 @@ export default function OnboardingLayout({ children }: LayoutProps<"/">) {
       </aside>
       <main className="bg-surface px-6 py-10 lg:h-dvh lg:overflow-y-auto lg:px-16 lg:py-14">
         <div className="mx-auto w-full max-w-md">
-          <Brand className="mb-10 text-ink lg:hidden [&>svg]:text-brand" />
+          <Brand onLight className="mb-10 text-ink lg:hidden" />
           {children}
         </div>
       </main>

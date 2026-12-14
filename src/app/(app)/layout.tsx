@@ -73,7 +73,7 @@ function SidebarContent() {
       <Link
         href="/hoje"
         className="self-start px-2 text-chalk"
-        aria-label="Atlas Educação, ir para a tela de hoje"
+        aria-label="matricula.tech, ir para a tela de hoje"
       >
         <Brand />
       </Link>

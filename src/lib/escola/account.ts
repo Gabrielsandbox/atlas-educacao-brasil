@@ -59,7 +59,7 @@ export const plans = [
   {
     id: "instituicao",
     name: "Instituição",
-    blurb: "O atlas completo para uma escola ou mantenedora.",
+    blurb: "A leitura completa para uma escola ou mantenedora.",
     monthly: 690,
     annual: 6900,
     items: ["Básica, superior e profissional", "IDEB, FUNDEB e território", "Corte por ano"],

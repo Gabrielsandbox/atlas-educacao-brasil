@@ -123,7 +123,7 @@ export function NewPasswordForm({ doneHref }: { doneHref?: string }) {
           {state.message}{" "}
           {doneHref ? (
             <Link href={doneHref} className={linkClass}>
-              Ir para o Atlas
+              Ir para o início
             </Link>
           ) : null}
         </Notice>
